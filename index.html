@@ -1846,6 +1846,28 @@ input[type=time]{color:var(--ink);font:inherit;color-scheme:light}
 .stk-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted)}.stk-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
 .stk-new{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:300px;margin:8px auto}
 .stk.lg{background:linear-gradient(160deg,#FFF6DA,#F3E3C0)}.stk-mode{margin-bottom:2px}
+.pk-s{align-items:center;text-align:center;position:relative;overflow:hidden}.pk-s .wk-s-k,.pk-s .wk-s-big{align-self:flex-start;text-align:left}
+.pk-stage{position:relative;width:100%;min-height:230px;display:grid;place-items:center;transition:min-height .4s,max-height .4s;max-height:420px}.pk-stage.gone{min-height:0;max-height:0;overflow:hidden}
+.pk-pack{all:unset;cursor:pointer;position:relative;width:150px;height:200px;border-radius:14px;background:linear-gradient(135deg,#E1B12C,#D0523F 55%,#8E3B8A);box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.35);animation:pkWobble 2.2s ease-in-out infinite;transform-origin:50% 90%}
+.pk-flap{position:absolute;left:0;right:0;top:0;height:34px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,rgba(255,255,255,.12) 6px 12px);border-bottom:2px dashed rgba(255,255,255,.7);transform-origin:10% 100%;transition:transform .38s ease-in,opacity .38s}
+.pk-face{position:absolute;inset:40px 10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.pk-face b{letter-spacing:.3em;font-size:13px;padding-left:.3em}.pk-face i{font-style:normal;font-size:44px}.pk-face span{font-weight:700;font-size:15px}.pk-face small{font-size:11px;opacity:.9}
+.pk-pack.open{animation:pkShake .38s}.pk-pack.open .pk-flap{transform:rotate(-35deg) translate(-10px,-30px);opacity:0}
+.pk-pack.gone{transition:transform .3s,opacity .3s;transform:translateY(60px) scale(.8);opacity:0;pointer-events:none}
+.pk-cards{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px;pointer-events:none;visibility:hidden;overflow:hidden;padding:4px}
+.pk-cards.sm .pk-card{width:66px;padding:6px 2px 4px}.pk-cards.sm .pk-card i{font-size:24px}.pk-cards.sm .pk-card b{font-size:9.5px}
+.pk-cards.xs .pk-card{width:52px;padding:5px 2px 3px}.pk-cards.xs .pk-card i{font-size:20px}.pk-cards.xs .pk-card b{display:none}.pk-cards.xs .pk-card small{font-size:8.5px}.pk-cards.show{visibility:visible}
+.pk-card{width:86px;opacity:0;transform:translateY(40px) scale(.5) rotate(-8deg)}
+.pk-card.in{transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s;transition-delay:calc(var(--k)*140ms);opacity:1;transform:none}
+.pk-album{width:100%;opacity:0;transition:opacity .4s}.pk-album.show{opacity:1}
+.pk-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;padding:8px;border-radius:12px;background:#F3E9D6;box-shadow:inset 0 0 0 1px #E3D3B5}
+.pk-slot{aspect-ratio:1;border-radius:5px;background:rgba(255,255,255,.55);border:1px dashed #D6C29B;display:grid;place-items:center;font-size:15px;line-height:1}
+.pk-slot.on{background:#FFF6DA;border:1px solid #E9D49F}.pk-slot.stuck{animation:pkStick .5s cubic-bezier(.3,1.6,.5,1)}
+.pk-go{margin-top:auto}.pk-s.done .pk-go{background:var(--ink);color:var(--surface)}
+@keyframes pkWobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes pkShake{0%,100%{transform:none}25%{transform:rotate(-6deg) scale(1.05)}75%{transform:rotate(6deg) scale(1.05)}}
+@keyframes pkStick{0%{transform:scale(1.8);box-shadow:0 0 0 0 rgba(225,177,44,.8)}60%{transform:scale(.9)}100%{transform:none;box-shadow:0 0 0 8px rgba(225,177,44,0)}}
+@media (prefers-reduced-motion:reduce){.pk-pack{animation:none}}
 </style>
 
 <div class="app">
@@ -5477,10 +5499,15 @@ function wkSlides(wid,back){const w=state.workouts[wid];if(!w)return;const r=wkR
   const s2=`<div class="wk-s"><span class="wk-s-k">${esc(parseYmd(w.date).toLocaleDateString('es-AR',{month:'long',year:'numeric'}))}</span><b class="wk-s-big">${tr.size} ${tr.size===1?'día entrenado':'días entrenados'}</b>`+
     `<div class="wk-cal">${['L','M','M','J','V','S','D'].map(x=>`<span class="h">${x}</span>`).join('')}${Array.from({length:off},()=>'<span></span>').join('')}${Array.from({length:days},(_,i)=>{const ds=y+'-'+pad(m+1)+'-'+pad(i+1);return `<span class="d${tr.has(ds)?' on':''}${ds===w.date?' today':''}">${i+1}</span>`}).join('')}</div>`+
     `<span class="wk-s-sub">${wk>1?wk+' semanas seguidas entrenando':'¡Seguí así esta semana!'}</span></div>`;
-  const s3=cmp?`<div class="wk-s"><span class="wk-s-k">Levantaste en total</span><b class="wk-s-big">${fmtN(w.volume||0,0)} kg</b><div class="wk-s-em" aria-hidden="true">${Array.from({length:Math.min(3,Math.ceil(cmp.n))},()=>cmp.em).join('')}</div><b class="wk-s-mid">Es como levantar ${esc(cmp.txt)}</b><span class="wk-s-sub">${esc(cmp.txt.replace(/^(un|una) /,''))} ≈ ${fmtN(cmp.ref,0)} kg${cmp.n>1?' cada uno':''}</span>${(()=>{const lg=lgState();return lg.next?`<span class="wk-s-sub wk-next">Próxima calcomanía: ${WK_OBJ[lg.n][1]} <b>${esc(lgName(WK_OBJ[lg.n]))}</b> con ${fmtN(lg.next,0)} kg en una sesión${lg.best?' (tu récord: '+fmtN(lg.best,0)+' kg)':''}</span>`:''})()}</div>`:'';
+  const s3=cmp?`<div class="wk-s"><span class="wk-s-k">Levantaste en total</span><b class="wk-s-big">${fmtN(w.volume||0,0)} kg</b><div class="wk-s-em" aria-hidden="true">${Array.from({length:Math.min(3,Math.ceil(cmp.n))},()=>cmp.em).join('')}</div><b class="wk-s-mid">Es como levantar ${esc(cmp.txt)}</b><span class="wk-s-sub">${esc(cmp.txt.replace(/^(un|una) /,''))} ≈ ${fmtN(cmp.ref,0)} kg${cmp.n>1?' cada uno':''}</span></div>`:'';
   const prs=[];r.exs.forEach(x=>x.m.filter(z=>z.pr).forEach(z=>prs.push({n:x.e.name||x.ex.name,k:z.k,v:z.v,first:x.first})));
   const s4=r.recs?`<div class="wk-s"><span class="wk-s-k">Récords</span><b class="wk-s-big">⭐ ${r.recs} ${r.recs===1?'récord nuevo':'récords nuevos'}</b><div class="wk-prl">${prs.slice(0,8).map(p=>`<div class="wk-pr"><span><b>${esc(p.n)}</b><small>${esc(p.k)}${p.first?' · primera vez':''}</small></span><b>${esc(p.v)}</b></div>`).join('')}${prs.length>8?`<span class="wk-s-sub">y ${prs.length-8} más en el resumen</span>`:''}</div></div>`:'';
-  const nlg=lgFromWorkout(w);const s5a=nlg.length?`<div class="wk-s"><span class="wk-s-k">Calcomanías</span><b class="wk-s-big">🎴 ${nlg.length} ${nlg.length===1?'nueva':'nuevas'}</b><div class="stk-new">${nlg.slice(-6).map(i=>`<span class="stk lg"><i>${WK_OBJ[i][1]}</i><b>${esc(lgName(WK_OBJ[i]))}</b><small>${fmtN(WK_OBJ[i][0],0)} kg</small></span>`).join('')}</div>${nlg.length>6?`<span class="wk-s-sub">y ${nlg.length-6} más</span>`:''}<button class="btn mini-btn" type="button" id="wk-lg">Ver el álbum</button></div>`:'';
+  const nlg=lgFromWorkout(w);const lgAll=lgState();const have=new Set(Array.from({length:lgAll.n},(_,i)=>i));const nset=new Set(nlg);
+  const s5a=nlg.length?`<div class="wk-s pk-s"><span class="wk-s-k">Calcomanías</span><b class="wk-s-big">🎴 ${nlg.length} ${nlg.length===1?'nueva':'nuevas'}</b>`+
+    `<div class="pk-stage"><button type="button" class="pk-pack" id="pk-pack" aria-label="Abrir el sobre"><span class="pk-flap"></span><span class="pk-face"><b>CLARITY</b><i>🎴</i><span>${nlg.length} ${nlg.length===1?'figurita':'figuritas'}</span><small>Tocá para abrir</small></span></button>`+
+    `<div class="pk-cards ${nlg.length>12?'xs':nlg.length>6?'sm':''}" id="pk-cards">${nlg.slice(0,12).map((i,k)=>`<span class="stk lg pk-card" data-pk="${i}" style="--k:${k}"><i>${WK_OBJ[i][1]}</i><b>${esc(lgName(WK_OBJ[i]))}</b><small>${fmtN(WK_OBJ[i][0],0)} kg</small></span>`).join('')}</div></div>`+
+    (nlg.length>12?`<span class="wk-s-sub pk-more">y ${nlg.length-12} más en el sobre</span>`:'')+`<div class="pk-album" id="pk-album" hidden data-rest="${nlg.slice(12).join(',')}"><div class="pk-grid">${WK_OBJ.map((o,i)=>`<span class="pk-slot${have.has(i)&&!nset.has(i)?' on':''}" data-slot="${i}">${have.has(i)&&!nset.has(i)?o[1]:''}</span>`).join('')}</div><span class="wk-s-sub" id="pk-cnt">${lgAll.n-nlg.length} de ${WK_OBJ.length}</span></div>`+
+    `<button class="btn mini-btn pk-go" type="button" id="wk-lg">Ver el álbum</button></div>`:'';
   const sl=[s1,s2,s3,s4,s5a].filter(Boolean);
   openSheet(`<div class="sheet-head"><h2>¡Buen entrenamiento!</h2>${closeBtn}</div><div class="wk-sl" id="wk-sl">${sl.join('')}</div><div class="wk-dots">${sl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div><button class="btn wk-rtbtn" type="button" id="wk-rt">${w.routineId&&state.routines[w.routineId]?'Guardar rutina (actualizar o nueva)':'Guardar como rutina'}</button>`+
     `<div class="actions"><button class="btn" type="button" id="wk-sum">Ver resumen completo</button><div class="right"><button class="btn btn-primary" type="button" id="wk-next">Siguiente</button></div></div>`);
@@ -5489,14 +5516,28 @@ function wkSlides(wid,back){const w=state.workouts[wid];if(!w)return;const r=wkR
   const upd=()=>{const c=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===c));nx.textContent=c>=sl.length-1?'Listo':'Siguiente'};
   box.addEventListener('scroll',()=>{clearTimeout(box._t);box._t=setTimeout(upd,60)});
   nx.addEventListener('click',()=>{const c=cur();if(c>=sl.length-1){closeSheet();return}box.scrollTo({left:(c+1)*box.clientWidth,behavior:'smooth'})});
-  sh.querySelector('#wk-sum').addEventListener('click',()=>openWorkout(wid,true));{const lb=sh.querySelector('#wk-lg');if(lb)lb.addEventListener('click',()=>{openLogros();sheetBack=()=>wkSlides(wid,back)})}sh.querySelector('#wk-rt').addEventListener('click',()=>openSaveRoutine(wid,()=>wkSlides(wid,back)))}
-function stkTool(){const c=$('#stk-cnt'),sb=$('#stk-sub');if(!c||!loaded.has('workouts'))return;const lg=lgState();c.textContent=lg.n?lg.n+'/'+lg.L:'';if(sb)sb.textContent=lg.next?(lg.n?'Próxima: '+lgName(WK_OBJ[lg.n])+' con '+fmtN(lg.next,0)+' kg':'La primera a los 500 kg en una sesión'):'¡Las tenés todas!'}
+  sh.querySelector('#wk-sum').addEventListener('click',()=>openWorkout(wid,true));{const lb=sh.querySelector('#wk-lg');if(lb)lb.addEventListener('click',()=>{openLogros();sheetBack=()=>wkSlides(wid,back)});const pk=sh.querySelector('#pk-pack');if(pk)pk.addEventListener('click',()=>packOpen(sh,lgAll.n),{once:true})}sh.querySelector('#wk-rt').addEventListener('click',()=>openSaveRoutine(wid,()=>wkSlides(wid,back)))}
+function stkTool(){const c=$('#stk-cnt'),sb=$('#stk-sub');if(!c||!loaded.has('workouts'))return;const lg=lgState();c.textContent=lg.n?lg.n+'/'+lg.L:'';if(sb)sb.textContent=lg.n?(lg.next?'Tu récord: '+fmtN(lg.best,0)+' kg en una sesión':'¡Las tenés todas!'):'Una cada 500 kg en una sesión'}
+/* sobre de figuritas: se abre, salen las figuritas y se pegan en el álbum */
+function packOpen(sh,total){const pk=sh.querySelector('#pk-pack'),cards=[...sh.querySelectorAll('.pk-card')],alb=sh.querySelector('#pk-album'),cnt=sh.querySelector('#pk-cnt');
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,T=reduce?0:1;let have=total-cards.length;
+  try{ensureAudio()}catch(e){}try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  pk.classList.add('open');
+  setTimeout(()=>{pk.classList.add('gone');sh.querySelector('#pk-cards').classList.add('show');cards.forEach(c=>c.classList.add('in'))},380*T);
+  const showAt=380*T+(260+cards.length*140)*T+700*T;
+  setTimeout(()=>{alb.hidden=false;alb.classList.add('show');
+    cards.forEach((c,k)=>setTimeout(()=>{const sl=alb.querySelector('[data-slot="'+c.dataset.pk+'"]');if(!sl)return;const a=c.getBoundingClientRect(),b=sl.getBoundingClientRect();
+      const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2),sc=Math.max(.2,b.width/a.width);
+      c.style.transition=`transform ${450*T}ms cubic-bezier(.5,-0.2,.4,1.2),opacity ${450*T}ms`;c.style.transform=`translate(${dx}px,${dy}px) scale(${sc})`;c.style.opacity='0.2';
+      setTimeout(()=>{sl.textContent=WK_OBJ[+c.dataset.pk][1];sl.classList.add('on','stuck');c.style.visibility='hidden';have++;if(cnt)cnt.textContent=have+' de '+WK_OBJ.length;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+        if(k===cards.length-1){const rest=(alb.dataset.rest||'').split(',').filter(Boolean);rest.forEach((r,j)=>setTimeout(()=>{const sl2=alb.querySelector('[data-slot="'+r+'"]');if(sl2){sl2.textContent=WK_OBJ[+r][1];sl2.classList.add('on','stuck');have++;if(cnt)cnt.textContent=have+' de '+WK_OBJ.length}},j*120*T));
+          setTimeout(()=>{try{prJingle()}catch(e){}sh.querySelector('.pk-s').classList.add('done');const stg=sh.querySelector('.pk-stage');if(stg)stg.classList.add('gone');const mo=sh.querySelector('.pk-more');if(mo)mo.remove()},(rest.length*120+200)*T)}},450*T)},k*(cards.length>6?300:420)*T))},showAt)}
 /* álbum de logros por entrenamiento: escalones de 500 kg en una sola sesión */
 function openLogros(){const st=lgState();
   openSheet(`<div class="sheet-head"><h2>Calcomanías</h2>${closeBtn}</div>`+
     `<div class="stk-top"><div><b>${st.n}</b><span> de ${st.L}</span><small>Calcomanías ganadas</small></div><div class="stk-tot"><span>Tu mejor sesión</span><b>${fmtN(st.best,0)} kg</b></div></div>`+
     `<div class="goal-bar stk-bar"><i style="width:${(st.n/st.L*100).toFixed(1)}%"></i></div>`+
-    `<p class="status" style="margin:0">Al terminar cada entrenamiento te toca la figura de lo que levantaste: una cada ${fmtN(WK_STEP,0)} kg en una misma sesión, hasta ${fmtN(WK_STEP*st.L,0)} kg. Cada una se gana una sola vez, y si pasás varias de una, se ganan todas juntas.${st.next?` La próxima: <b>${WK_OBJ[st.n][1]} ${esc(lgName(WK_OBJ[st.n]))}</b> con <b>${fmtN(st.next,0)} kg</b> en una sesión.`:' ¡Las tenés todas!'}</p>`+
+    `<p class="status" style="margin:0">Al terminar cada entrenamiento te toca la figura de lo que levantaste: una cada ${fmtN(WK_STEP,0)} kg en una misma sesión, hasta ${fmtN(WK_STEP*st.L,0)} kg. Cada una se gana una sola vez, y si pasás varias de una, se ganan todas juntas.${st.next?'':' ¡Las tenés todas!'}</p>`+
     `<div class="stk-grid">${WK_OBJ.map((o,i)=>i<st.n?`<button type="button" data-lg="${i}" class="stk lg"><i>${o[1]}</i><b>${esc(lgName(o))}</b><small>${fmtN(o[0],0)} kg</small></button>`:`<span class="stk off"><i>?</i><small>${fmtN(o[0],0)} kg</small></span>`).join('')}</div>`);
   const sh=root.querySelector('.sheet');sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.lg!=null){const i=+b.dataset.lg,o=WK_OBJ[i];
