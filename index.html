@@ -1868,6 +1868,9 @@ input[type=time]{color:var(--ink);font:inherit;color-scheme:light}
 @keyframes pkShake{0%,100%{transform:none}25%{transform:rotate(-6deg) scale(1.05)}75%{transform:rotate(6deg) scale(1.05)}}
 @keyframes pkStick{0%{transform:scale(1.8);box-shadow:0 0 0 0 rgba(225,177,44,.8)}60%{transform:scale(.9)}100%{transform:none;box-shadow:0 0 0 8px rgba(225,177,44,0)}}
 @media (prefers-reduced-motion:reduce){.pk-pack{animation:none}}
+.pk-pend{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#FFF1C9,#F9D9C9);border:1px solid #EBC98A}.pk-pend span:nth-child(2){flex:1;display:flex;flex-direction:column}.pk-pend small{color:var(--muted);font-size:12px}.pk-mini{font-size:26px}
+.stk.pend{background:linear-gradient(135deg,#F7D774,#E8945E);box-shadow:inset 0 0 0 2px #fff}.stk.pend i{color:#fff;font-size:24px}.stk.pend small{color:#fff}
+.pk-sheet{min-height:0;border:0;background:none;padding:0}
 </style>
 
 <div class="app">
@@ -5502,12 +5505,8 @@ function wkSlides(wid,back){const w=state.workouts[wid];if(!w)return;const r=wkR
   const s3=cmp?`<div class="wk-s"><span class="wk-s-k">Levantaste en total</span><b class="wk-s-big">${fmtN(w.volume||0,0)} kg</b><div class="wk-s-em" aria-hidden="true">${Array.from({length:Math.min(3,Math.ceil(cmp.n))},()=>cmp.em).join('')}</div><b class="wk-s-mid">Es como levantar ${esc(cmp.txt)}</b><span class="wk-s-sub">${esc(cmp.txt.replace(/^(un|una) /,''))} ≈ ${fmtN(cmp.ref,0)} kg${cmp.n>1?' cada uno':''}</span></div>`:'';
   const prs=[];r.exs.forEach(x=>x.m.filter(z=>z.pr).forEach(z=>prs.push({n:x.e.name||x.ex.name,k:z.k,v:z.v,first:x.first})));
   const s4=r.recs?`<div class="wk-s"><span class="wk-s-k">Récords</span><b class="wk-s-big">⭐ ${r.recs} ${r.recs===1?'récord nuevo':'récords nuevos'}</b><div class="wk-prl">${prs.slice(0,8).map(p=>`<div class="wk-pr"><span><b>${esc(p.n)}</b><small>${esc(p.k)}${p.first?' · primera vez':''}</small></span><b>${esc(p.v)}</b></div>`).join('')}${prs.length>8?`<span class="wk-s-sub">y ${prs.length-8} más en el resumen</span>`:''}</div></div>`:'';
-  const nlg=lgFromWorkout(w);const lgAll=lgState();const have=new Set(Array.from({length:lgAll.n},(_,i)=>i));const nset=new Set(nlg);
-  const s5a=nlg.length?`<div class="wk-s pk-s"><span class="wk-s-k">Calcomanías</span><b class="wk-s-big">🎴 ${nlg.length} ${nlg.length===1?'nueva':'nuevas'}</b>`+
-    `<div class="pk-stage"><button type="button" class="pk-pack" id="pk-pack" aria-label="Abrir el sobre"><span class="pk-flap"></span><span class="pk-face"><b>CLARITY</b><i>🎴</i><span>${nlg.length} ${nlg.length===1?'figurita':'figuritas'}</span><small>Tocá para abrir</small></span></button>`+
-    `<div class="pk-cards ${nlg.length>12?'xs':nlg.length>6?'sm':''}" id="pk-cards">${nlg.slice(0,12).map((i,k)=>`<span class="stk lg pk-card" data-pk="${i}" style="--k:${k}"><i>${WK_OBJ[i][1]}</i><b>${esc(lgName(WK_OBJ[i]))}</b><small>${fmtN(WK_OBJ[i][0],0)} kg</small></span>`).join('')}</div></div>`+
-    (nlg.length>12?`<span class="wk-s-sub pk-more">y ${nlg.length-12} más en el sobre</span>`:'')+`<div class="pk-album" id="pk-album" hidden data-rest="${nlg.slice(12).join(',')}"><div class="pk-grid">${WK_OBJ.map((o,i)=>`<span class="pk-slot${have.has(i)&&!nset.has(i)?' on':''}" data-slot="${i}">${have.has(i)&&!nset.has(i)?o[1]:''}</span>`).join('')}</div><span class="wk-s-sub" id="pk-cnt">${lgAll.n-nlg.length} de ${WK_OBJ.length}</span></div>`+
-    `<button class="btn mini-btn pk-go" type="button" id="wk-lg">Ver el álbum</button></div>`:'';
+  const nlg=lgFromWorkout(w);
+  const s5a=nlg.length?`<div class="wk-s pk-s"><span class="wk-s-k">Calcomanías</span><b class="wk-s-big">🎴 ${nlg.length} ${nlg.length===1?'nueva':'nuevas'}</b>`+packBlock(nlg)+`<button class="btn mini-btn pk-go" type="button" id="wk-lg">Ver el álbum</button></div>`:'';
   const sl=[s1,s2,s3,s4,s5a].filter(Boolean);
   openSheet(`<div class="sheet-head"><h2>¡Buen entrenamiento!</h2>${closeBtn}</div><div class="wk-sl" id="wk-sl">${sl.join('')}</div><div class="wk-dots">${sl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div><button class="btn wk-rtbtn" type="button" id="wk-rt">${w.routineId&&state.routines[w.routineId]?'Guardar rutina (actualizar o nueva)':'Guardar como rutina'}</button>`+
     `<div class="actions"><button class="btn" type="button" id="wk-sum">Ver resumen completo</button><div class="right"><button class="btn btn-primary" type="button" id="wk-next">Siguiente</button></div></div>`);
@@ -5516,11 +5515,27 @@ function wkSlides(wid,back){const w=state.workouts[wid];if(!w)return;const r=wkR
   const upd=()=>{const c=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===c));nx.textContent=c>=sl.length-1?'Listo':'Siguiente'};
   box.addEventListener('scroll',()=>{clearTimeout(box._t);box._t=setTimeout(upd,60)});
   nx.addEventListener('click',()=>{const c=cur();if(c>=sl.length-1){closeSheet();return}box.scrollTo({left:(c+1)*box.clientWidth,behavior:'smooth'})});
-  sh.querySelector('#wk-sum').addEventListener('click',()=>openWorkout(wid,true));{const lb=sh.querySelector('#wk-lg');if(lb)lb.addEventListener('click',()=>{openLogros();sheetBack=()=>wkSlides(wid,back)});const pk=sh.querySelector('#pk-pack');if(pk)pk.addEventListener('click',()=>packOpen(sh,lgAll.n),{once:true})}sh.querySelector('#wk-rt').addEventListener('click',()=>openSaveRoutine(wid,()=>wkSlides(wid,back)))}
-function stkTool(){const c=$('#stk-cnt'),sb=$('#stk-sub');if(!c||!loaded.has('workouts'))return;const lg=lgState();c.textContent=lg.n?lg.n+'/'+lg.L:'';if(sb)sb.textContent=lg.n?(lg.next?'Tu récord: '+fmtN(lg.best,0)+' kg en una sesión':'¡Las tenés todas!'):'Una cada 500 kg en una sesión'}
+  sh.querySelector('#wk-sum').addEventListener('click',()=>openWorkout(wid,true));{const lb=sh.querySelector('#wk-lg');if(lb)lb.addEventListener('click',()=>{openLogros();sheetBack=()=>wkSlides(wid,back)});const pk=sh.querySelector('#pk-pack');if(pk)pk.addEventListener('click',()=>packOpen(sh,nlg),{once:true})}sh.querySelector('#wk-rt').addEventListener('click',()=>openSaveRoutine(wid,()=>wkSlides(wid,back)))}
+function stkTool(){const c=$('#stk-cnt'),sb=$('#stk-sub');if(!c||!loaded.has('workouts'))return;const lg=lgState(),pn=lgPending().length;c.textContent=lg.n?(lg.n-pn)+'/'+lg.L:'';if(sb)sb.textContent=pn?'🎴 '+pn+(pn===1?' figurita sin abrir':' figuritas sin abrir'):lg.n?(lg.next?'Tu récord: '+fmtN(lg.best,0)+' kg en una sesión':'¡Las tenés todas!'):'Una cada 500 kg en una sesión'}
+/* figuritas ya abiertas (pegadas en el álbum): meta.lgopen = [índices]. Las ganadas y no abiertas quedan "sin abrir" hasta abrir su sobre. */
+const lgOpened=()=>new Set(((state.meta.lgopen||{}).ids)||[]);
+function lgMarkOpen(ids){const o=lgOpened();ids.forEach(i=>o.add(+i));put('meta','lgopen',{ids:[...o].sort((a,b)=>a-b)})}
+const lgPending=()=>{const st=lgState(),o=lgOpened();return Array.from({length:st.n},(_,i)=>i).filter(i=>!o.has(i))};
+/* el sobre (HTML) para unas figuritas: el álbum muestra pegadas las ya abiertas */
+function packBlock(idxs){const o=lgOpened(),nset=new Set(idxs),L=WK_OBJ.length,show=idxs.slice(0,12),pre=[...o].filter(i=>!nset.has(i)).length;
+  return `<div class="pk-stage"><button type="button" class="pk-pack" id="pk-pack" aria-label="Abrir el sobre"><span class="pk-flap"></span><span class="pk-face"><b>CLARITY</b><i>🎴</i><span>${idxs.length} ${idxs.length===1?'figurita':'figuritas'}</span><small>Tocá para abrir</small></span></button>`+
+    `<div class="pk-cards ${idxs.length>12?'xs':idxs.length>6?'sm':''}" id="pk-cards">${show.map((i,k)=>`<span class="stk lg pk-card" data-pk="${i}" style="--k:${k}"><i>${WK_OBJ[i][1]}</i><b>${esc(lgName(WK_OBJ[i]))}</b><small>${fmtN(WK_OBJ[i][0],0)} kg</small></span>`).join('')}</div></div>`+
+    (idxs.length>12?`<span class="wk-s-sub pk-more">y ${idxs.length-12} más en el sobre</span>`:'')+
+    `<div class="pk-album" id="pk-album" hidden data-rest="${idxs.slice(12).join(',')}"><div class="pk-grid">${WK_OBJ.map((ob,i)=>`<span class="pk-slot${o.has(i)&&!nset.has(i)?' on':''}" data-slot="${i}">${o.has(i)&&!nset.has(i)?ob[1]:''}</span>`).join('')}</div><span class="wk-s-sub" id="pk-cnt">${pre} de ${L}</span></div>`}
+/* hoja con un sobre para abrir (figuritas de entrenamientos anteriores) */
+function openPackSheet(idxs,title,back){if(!idxs.length)return;
+  openSheet(`<div class="sheet-head">${back?'<button class="iconbtn" type="button" id="pk-back" aria-label="Volver">‹</button>':''}<h2>${esc(title||'Sobre de figuritas')}</h2>${closeBtn}</div><div class="wk-s pk-s pk-sheet"><b class="wk-s-big">🎴 ${idxs.length} ${idxs.length===1?'figurita':'figuritas'}</b>${packBlock(idxs)}<button class="btn mini-btn pk-go" type="button" id="pk-alb">Ver el álbum</button></div>`);
+  const sh=root.querySelector('.sheet');if(back){sheetBack=back;sh.querySelector('#pk-back').addEventListener('click',()=>{sheetBack=null;back()})}
+  sh.querySelector('#pk-pack').addEventListener('click',()=>packOpen(sh,idxs),{once:true});
+  sh.querySelector('#pk-alb').addEventListener('click',()=>{openLogros();sheetBack=null})}
 /* sobre de figuritas: se abre, salen las figuritas y se pegan en el álbum */
-function packOpen(sh,total){const pk=sh.querySelector('#pk-pack'),cards=[...sh.querySelectorAll('.pk-card')],alb=sh.querySelector('#pk-album'),cnt=sh.querySelector('#pk-cnt');
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,T=reduce?0:1;let have=total-cards.length;
+function packOpen(sh,idxs){const pk=sh.querySelector('#pk-pack'),cards=[...sh.querySelectorAll('.pk-card')],alb=sh.querySelector('#pk-album'),cnt=sh.querySelector('#pk-cnt');
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,T=reduce?0:1;let have=sh.querySelectorAll('.pk-slot.on').length;lgMarkOpen(idxs);
   try{ensureAudio()}catch(e){}try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
   pk.classList.add('open');
   setTimeout(()=>{pk.classList.add('gone');sh.querySelector('#pk-cards').classList.add('show');cards.forEach(c=>c.classList.add('in'))},380*T);
@@ -5533,13 +5548,15 @@ function packOpen(sh,total){const pk=sh.querySelector('#pk-pack'),cards=[...sh.q
         if(k===cards.length-1){const rest=(alb.dataset.rest||'').split(',').filter(Boolean);rest.forEach((r,j)=>setTimeout(()=>{const sl2=alb.querySelector('[data-slot="'+r+'"]');if(sl2){sl2.textContent=WK_OBJ[+r][1];sl2.classList.add('on','stuck');have++;if(cnt)cnt.textContent=have+' de '+WK_OBJ.length}},j*120*T));
           setTimeout(()=>{try{prJingle()}catch(e){}sh.querySelector('.pk-s').classList.add('done');const stg=sh.querySelector('.pk-stage');if(stg)stg.classList.add('gone');const mo=sh.querySelector('.pk-more');if(mo)mo.remove()},(rest.length*120+200)*T)}},450*T)},k*(cards.length>6?300:420)*T))},showAt)}
 /* álbum de logros por entrenamiento: escalones de 500 kg en una sola sesión */
-function openLogros(){const st=lgState();
+function openLogros(){const st=lgState(),op=lgOpened(),pend=lgPending();
   openSheet(`<div class="sheet-head"><h2>Calcomanías</h2>${closeBtn}</div>`+
     `<div class="stk-top"><div><b>${st.n}</b><span> de ${st.L}</span><small>Calcomanías ganadas</small></div><div class="stk-tot"><span>Tu mejor sesión</span><b>${fmtN(st.best,0)} kg</b></div></div>`+
     `<div class="goal-bar stk-bar"><i style="width:${(st.n/st.L*100).toFixed(1)}%"></i></div>`+
+    (pend.length?`<div class="pk-pend"><span class="pk-mini">🎴</span><span><b>Tenés ${pend.length} ${pend.length===1?'figurita':'figuritas'} sin abrir</b><small>De tus entrenamientos anteriores</small></span><button class="btn btn-primary mini-btn" type="button" id="lg-open">Abrir sobre</button></div>`:'')+
     `<p class="status" style="margin:0">Al terminar cada entrenamiento te toca la figura de lo que levantaste: una cada ${fmtN(WK_STEP,0)} kg en una misma sesión, hasta ${fmtN(WK_STEP*st.L,0)} kg. Cada una se gana una sola vez, y si pasás varias de una, se ganan todas juntas.${st.next?'':' ¡Las tenés todas!'}</p>`+
-    `<div class="stk-grid">${WK_OBJ.map((o,i)=>i<st.n?`<button type="button" data-lg="${i}" class="stk lg"><i>${o[1]}</i><b>${esc(lgName(o))}</b><small>${fmtN(o[0],0)} kg</small></button>`:`<span class="stk off"><i>?</i><small>${fmtN(o[0],0)} kg</small></span>`).join('')}</div>`);
+    `<div class="stk-grid">${WK_OBJ.map((o,i)=>i<st.n&&!op.has(i)?`<span class="stk off pend"><i>🎴</i><small>${fmtN(o[0],0)} kg</small></span>`:i<st.n?`<button type="button" data-lg="${i}" class="stk lg"><i>${o[1]}</i><b>${esc(lgName(o))}</b><small>${fmtN(o[0],0)} kg</small></button>`:`<span class="stk off"><i>?</i><small>${fmtN(o[0],0)} kg</small></span>`).join('')}</div>`);
   const sh=root.querySelector('.sheet');sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='lg-open'){openPackSheet(pend,'Sobre de figuritas',()=>openLogros());return}
     if(b.dataset.lg!=null){const i=+b.dataset.lg,o=WK_OBJ[i];
       openSheet(`<div class="sheet-head"><button class="iconbtn" type="button" id="stk-back" aria-label="Volver">‹</button><h2>${fmtN(o[0],0)} kg</h2>${closeBtn}</div><div class="stk-one"><span class="stk lg big"><i>${o[1]}</i><b>${esc(lgName(o))}</b><small>${fmtN(o[0],0)} kg en una sesión</small></span></div>`+
         `<p class="status" style="margin:0">${esc(o[2].replace(/^./,c=>c.toUpperCase()))} pesa unos ${fmtN(o[0],0)} kg.${st.at[i]?' Lo desbloqueaste entrenando el '+esc(longDate(st.at[i]))+'.':''}</p>`);
@@ -5562,10 +5579,12 @@ function showWorkoutSummary(wid){wkSlides(wid)}
 function openWorkout(id,fresh){const w=state.workouts[id];if(!w)return;const rt=w.routineId&&state.routines[w.routineId];
   openSheet(`<div class="sheet-head"><h2>${fresh?'¡Buen entrenamiento!':esc(w.name)}</h2>${closeBtn}</div><p class="welcome-lead">${fresh?esc(w.name)+' · ':''}${esc(longDate(w.date))}${w.start?' · '+new Date(w.start).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):''}</p>`+
     wkStatsHtml(w)+
-    `<div class="wk-rt">${rt?`<span class="s">Rutina: <b>${esc(rt.name)}</b></span>`:''}<span class="hc-btns"><button class="btn" type="button" id="wo-sl">Ver logros</button><button class="btn" type="button" id="wo-rt">Guardar como rutina</button></span></div>`+
+    `<div class="wk-rt">${rt?`<span class="s">Rutina: <b>${esc(rt.name)}</b></span>`:''}<span class="hc-btns"><button class="btn" type="button" id="wo-sl">Ver logros</button><button class="btn" type="button" id="wo-stk">🎴 Calcular calcomanías</button><button class="btn" type="button" id="wo-rt">Guardar como rutina</button></span></div>`+
     `<div class="actions"><button class="btn btn-danger" type="button" id="wo-del">Eliminar</button><div class="right"><button class="btn" type="button" id="wo-edit">Editar</button>${fresh?'<button class="btn btn-primary" type="button" data-close>Listo</button>':'<button class="btn" type="button" id="wo-again">Repetir</button>'}</div></div>`);
   const sh=root.querySelector('.sheet');sh.querySelector('#wo-edit').addEventListener('click',()=>editWorkout(id));const ag=sh.querySelector('#wo-again');if(ag)ag.addEventListener('click',()=>{closeSheet();startLive(null,w)});
-  sh.querySelector('#wo-rt').addEventListener('click',()=>openSaveRoutine(id,()=>openWorkout(id,fresh)));sh.querySelector('#wo-sl').addEventListener('click',()=>wkSlides(id,()=>openWorkout(id,fresh)));
+  sh.querySelector('#wo-rt').addEventListener('click',()=>openSaveRoutine(id,()=>openWorkout(id,fresh)));sh.querySelector('#wo-sl').addEventListener('click',()=>wkSlides(id,()=>openWorkout(id,fresh)));sh.querySelector('#wo-stk').addEventListener('click',()=>{const got=lgFromWorkout(w),op=lgOpened(),pend=got.filter(i=>!op.has(i));
+    if(pend.length){openPackSheet(pend,'Calcomanías de este entrenamiento',()=>openWorkout(id,fresh));return}
+    toast(got.length?(got.length===1?'La calcomanía de este entrenamiento ya está pegada en tu álbum':'Las '+got.length+' calcomanías de este entrenamiento ya están pegadas en tu álbum'):'Este entrenamiento no superó tu récord de ese momento, así que no dio calcomanías nuevas ('+fmtN(+w.volume||0,0)+' kg).')});
   const del=sh.querySelector('#wo-del');del.addEventListener('click',()=>{if(!del.classList.contains('armed')){del.classList.add('armed');del.textContent='Tocá de nuevo para eliminar';return}remove('workouts',id);closeSheet();toast('Entrenamiento eliminado')})}
 
 /* ---------- editar entrenamientos guardados ---------- */
