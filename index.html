@@ -1871,6 +1871,8 @@ input[type=time]{color:var(--ink);font:inherit;color-scheme:light}
 .pk-pend{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#FFF1C9,#F9D9C9);border:1px solid #EBC98A}.pk-pend span:nth-child(2){flex:1;display:flex;flex-direction:column}.pk-pend small{color:var(--muted);font-size:12px}.pk-mini{font-size:26px}
 .stk.pend{background:linear-gradient(135deg,#F7D774,#E8945E);box-shadow:inset 0 0 0 2px #fff}.stk.pend i{color:#fff;font-size:24px}.stk.pend small{color:#fff}
 .pk-sheet{min-height:0;border:0;background:none;padding:0}
+.pk-sheet{overflow:visible}.pk-sheet+.pk-sheet{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.pk-pack.acc{background:linear-gradient(135deg,#3E6A9A,#2A4A72 55%,#C99600)}.stk.acc{background:linear-gradient(160deg,#E6EEF8,#D4E0F0)}.stk.pend.acc{background:linear-gradient(135deg,#5B86B8,#2A4A72)}
 </style>
 
 <div class="app">
@@ -5505,9 +5507,10 @@ function wkSlides(wid,back){const w=state.workouts[wid];if(!w)return;const r=wkR
   const s3=cmp?`<div class="wk-s"><span class="wk-s-k">Levantaste en total</span><b class="wk-s-big">${fmtN(w.volume||0,0)} kg</b><div class="wk-s-em" aria-hidden="true">${Array.from({length:Math.min(3,Math.ceil(cmp.n))},()=>cmp.em).join('')}</div><b class="wk-s-mid">Es como levantar ${esc(cmp.txt)}</b><span class="wk-s-sub">${esc(cmp.txt.replace(/^(un|una) /,''))} ≈ ${fmtN(cmp.ref,0)} kg${cmp.n>1?' cada uno':''}</span></div>`:'';
   const prs=[];r.exs.forEach(x=>x.m.filter(z=>z.pr).forEach(z=>prs.push({n:x.e.name||x.ex.name,k:z.k,v:z.v,first:x.first})));
   const s4=r.recs?`<div class="wk-s"><span class="wk-s-k">Récords</span><b class="wk-s-big">⭐ ${r.recs} ${r.recs===1?'récord nuevo':'récords nuevos'}</b><div class="wk-prl">${prs.slice(0,8).map(p=>`<div class="wk-pr"><span><b>${esc(p.n)}</b><small>${esc(p.k)}${p.first?' · primera vez':''}</small></span><b>${esc(p.v)}</b></div>`).join('')}${prs.length>8?`<span class="wk-s-sub">y ${prs.length-8} más en el resumen</span>`:''}</div></div>`:'';
-  const nlg=lgFromWorkout(w);
-  const s5a=nlg.length?`<div class="wk-s pk-s"><span class="wk-s-k">Calcomanías</span><b class="wk-s-big">🎴 ${nlg.length} ${nlg.length===1?'nueva':'nuevas'}</b>`+packBlock(nlg)+`<button class="btn mini-btn pk-go" type="button" id="wk-lg">Ver el álbum</button></div>`:'';
-  const sl=[s1,s2,s3,s4,s5a].filter(Boolean);
+  const nlg=lgFromWorkout(w),nac=accFromWorkout(w);
+  const s5a=nlg.length?packBox('ses',nlg,`<span class="wk-s-k">Calcomanías · por sesión</span><b class="wk-s-big">🎴 ${nlg.length} ${nlg.length===1?'nueva':'nuevas'}</b>`,`<button class="btn mini-btn pk-go" type="button">Ver el álbum</button>`):'';
+  const s5b=nac.length?packBox('acc',nac,`<span class="wk-s-k">Calcomanías · acumuladas</span><b class="wk-s-big">🏆 ${nac.length} ${nac.length===1?'nueva':'nuevas'}</b>`,`<button class="btn mini-btn pk-go" type="button">Ver el álbum</button>`):'';
+  const sl=[s1,s2,s3,s4,s5a,s5b].filter(Boolean);
   openSheet(`<div class="sheet-head"><h2>¡Buen entrenamiento!</h2>${closeBtn}</div><div class="wk-sl" id="wk-sl">${sl.join('')}</div><div class="wk-dots">${sl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div><button class="btn wk-rtbtn" type="button" id="wk-rt">${w.routineId&&state.routines[w.routineId]?'Guardar rutina (actualizar o nueva)':'Guardar como rutina'}</button>`+
     `<div class="actions"><button class="btn" type="button" id="wk-sum">Ver resumen completo</button><div class="right"><button class="btn btn-primary" type="button" id="wk-next">Siguiente</button></div></div>`);
   const sh=root.querySelector('.sheet');sh.classList.add('wk-sheet');sheetBack=back||null;const box=sh.querySelector('#wk-sl'),dots=[...sh.querySelectorAll('.wk-dots i')],nx=sh.querySelector('#wk-next');
@@ -5515,52 +5518,78 @@ function wkSlides(wid,back){const w=state.workouts[wid];if(!w)return;const r=wkR
   const upd=()=>{const c=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===c));nx.textContent=c>=sl.length-1?'Listo':'Siguiente'};
   box.addEventListener('scroll',()=>{clearTimeout(box._t);box._t=setTimeout(upd,60)});
   nx.addEventListener('click',()=>{const c=cur();if(c>=sl.length-1){closeSheet();return}box.scrollTo({left:(c+1)*box.clientWidth,behavior:'smooth'})});
-  sh.querySelector('#wk-sum').addEventListener('click',()=>openWorkout(wid,true));{const lb=sh.querySelector('#wk-lg');if(lb)lb.addEventListener('click',()=>{openLogros();sheetBack=()=>wkSlides(wid,back)});const pk=sh.querySelector('#pk-pack');if(pk)pk.addEventListener('click',()=>packOpen(sh,nlg),{once:true})}sh.querySelector('#wk-rt').addEventListener('click',()=>openSaveRoutine(wid,()=>wkSlides(wid,back)))}
-function stkTool(){const c=$('#stk-cnt'),sb=$('#stk-sub');if(!c||!loaded.has('workouts'))return;const lg=lgState(),pn=lgPending().length;c.textContent=lg.n?(lg.n-pn)+'/'+lg.L:'';if(sb)sb.textContent=pn?'🎴 '+pn+(pn===1?' figurita sin abrir':' figuritas sin abrir'):lg.n?(lg.next?'Tu récord: '+fmtN(lg.best,0)+' kg en una sesión':'¡Las tenés todas!'):'Una cada 500 kg en una sesión'}
-/* figuritas ya abiertas (pegadas en el álbum): meta.lgopen = [índices]. Las ganadas y no abiertas quedan "sin abrir" hasta abrir su sobre. */
-const lgOpened=()=>new Set(((state.meta.lgopen||{}).ids)||[]);
-function lgMarkOpen(ids){const o=lgOpened();ids.forEach(i=>o.add(+i));put('meta','lgopen',{ids:[...o].sort((a,b)=>a-b)})}
-const lgPending=()=>{const st=lgState(),o=lgOpened();return Array.from({length:st.n},(_,i)=>i).filter(i=>!o.has(i))};
-/* el sobre (HTML) para unas figuritas: el álbum muestra pegadas las ya abiertas */
-function packBlock(idxs){const o=lgOpened(),nset=new Set(idxs),L=WK_OBJ.length,show=idxs.slice(0,12),pre=[...o].filter(i=>!nset.has(i)).length;
-  return `<div class="pk-stage"><button type="button" class="pk-pack" id="pk-pack" aria-label="Abrir el sobre"><span class="pk-flap"></span><span class="pk-face"><b>CLARITY</b><i>🎴</i><span>${idxs.length} ${idxs.length===1?'figurita':'figuritas'}</span><small>Tocá para abrir</small></span></button>`+
-    `<div class="pk-cards ${idxs.length>12?'xs':idxs.length>6?'sm':''}" id="pk-cards">${show.map((i,k)=>`<span class="stk lg pk-card" data-pk="${i}" style="--k:${k}"><i>${WK_OBJ[i][1]}</i><b>${esc(lgName(WK_OBJ[i]))}</b><small>${fmtN(WK_OBJ[i][0],0)} kg</small></span>`).join('')}</div></div>`+
+  sh.querySelector('#wk-sum').addEventListener('click',()=>openWorkout(wid,true));{packWire(sh,k=>{openLogros(k);sheetBack=()=>wkSlides(wid,back)})}sh.querySelector('#wk-rt').addEventListener('click',()=>openSaveRoutine(wid,()=>wkSlides(wid,back)))}
+/* figuritas acumuladas: una cada 50.000 kg sumando todos los entrenamientos, hasta 2.500.000 kg (50). [kg, emoji, nombre] */
+const ACC_STEP=50000;
+const ACC_OBJ=[[50000,'🪖','Un tanque de guerra'],[100000,'🚂','Una locomotora'],[150000,'🐳','Una ballena azul'],[200000,'🗽','La Estatua de la Libertad'],[250000,'✈️','Un Boeing 747'],
+  [300000,'🐘','Una manada de 50 elefantes'],[350000,'⛴️','Un ferry'],[400000,'🏢','Un edificio de 5 pisos'],[450000,'🛰️','La Estación Espacial Internacional'],[500000,'🚆','Un tren de pasajeros'],
+  [550000,'🚀','Un cohete Falcon 9'],[600000,'🛫','Un Airbus A380 cargado'],[650000,'✝️','El Cristo Redentor'],[700000,'🛥️','Un yate de lujo'],[750000,'🐋','Cinco ballenas azules'],
+  [800000,'🚛','Un convoy de 40 camiones'],[850000,'🏰','Un castillo'],[900000,'🚃','Un tren de carga'],[950000,'🎡','Una vuelta al mundo gigante'],[1000000,'🏙️','Un rascacielos chico'],
+  [1050000,'🦕','Una manada de 25 braquiosaurios'],[1100000,'🚌','Una flota de 90 colectivos'],[1150000,'🌉','Un puente de acero'],[1200000,'📡','Una torre de transmisión'],[1250000,'🐄','Un rodeo de 2.000 vacas'],
+  [1300000,'🚢','Un barco de carga'],[1350000,'🏟️','Un estadio de barrio'],[1400000,'⛪','Una catedral'],[1450000,'🐋','Diez ballenas azules'],[1500000,'🏗️','Una grúa portuaria'],
+  [1550000,'🗿','Ciento veinte moáis'],[1600000,'🦖','Doscientos tiranosaurios'],[1650000,'🚒','Noventa camiones de bomberos'],[1700000,'🏫','Una escuela'],[1750000,'🛳️','Un crucero chico'],
+  [1800000,'🏛️','Un museo'],[1850000,'🚂','Dieciocho locomotoras'],[1900000,'🏘️','Un barrio de 50 casas'],[1950000,'🐘','Una manada de 300 elefantes'],[2000000,'🏢','Un edificio de 20 pisos'],
+  [2050000,'✈️','Ocho Boeing 747'],[2100000,'🚢','Un buque pesquero grande'],[2150000,'🛰️','Cinco estaciones espaciales'],[2200000,'🗽','Diez Estatuas de la Libertad'],[2250000,'🚀','Cuatro cohetes Falcon 9'],
+  [2300000,'🏟️','La tribuna de un gran estadio'],[2350000,'🌉','Un puente colgante'],[2400000,'🐳','Dieciséis ballenas azules'],[2450000,'🏰','Un castillo medieval de piedra'],[2500000,'🏊','Una pileta olímpica llena de agua']];
+function accState(){const ws=Object.values(state.workouts).filter(w=>+w.volume>0).sort((a,b)=>wkT(a)-wkT(b));let tot=0;const at=[];
+  ws.forEach(w=>{tot+=+w.volume||0;const nb=Math.min(ACC_OBJ.length,Math.floor(tot/ACC_STEP));for(let k=at.length;k<nb;k++)at.push(w.date)});
+  return{total:tot,best:tot,n:at.length,at,L:ACC_OBJ.length,next:at.length<ACC_OBJ.length?(at.length+1)*ACC_STEP:null}}
+function accFromWorkout(w){const ws=Object.values(state.workouts).filter(x=>+x.volume>0).sort((a,b)=>wkT(a)-wkT(b));let tot=0;
+  for(const x of ws){const b=tot;tot+=+x.volume||0;if(x===w){const f=Math.min(ACC_OBJ.length,Math.floor(b/ACC_STEP)),t=Math.min(ACC_OBJ.length,Math.floor(tot/ACC_STEP));return Array.from({length:Math.max(0,t-f)},(_,i)=>f+i)}}return[]}
+/* las dos páginas del álbum: 'ses' = por sesión (500 kg) · 'acc' = acumuladas (50.000 kg) */
+const FIG={ses:{list:()=>WK_OBJ.map(o=>({kg:o[0],e:o[1],n:lgName(o)})),st:()=>lgState(),key:'ids',lbl:'Por sesión'},acc:{list:()=>ACC_OBJ.map(o=>({kg:o[0],e:o[1],n:o[2]})),st:()=>accState(),key:'acc',lbl:'Acumuladas'}};
+const figOpened=k=>new Set(((state.meta.lgopen||{})[FIG[k].key])||[]);
+const lgOpened=()=>figOpened('ses');
+function figMarkOpen(k,ids){const o=figOpened(k);ids.forEach(i=>o.add(+i));put('meta','lgopen',Object.assign({},state.meta.lgopen||{},{[FIG[k].key]:[...o].sort((a,b)=>a-b)}))}
+const figPending=k=>{const st=FIG[k].st(),o=figOpened(k);return Array.from({length:st.n},(_,i)=>i).filter(i=>!o.has(i))};
+const lgPending=()=>figPending('ses');
+function stkTool(){const c=$('#stk-cnt'),sb=$('#stk-sub');if(!c||!loaded.has('workouts'))return;const a=lgState(),b=accState(),pn=figPending('ses').length+figPending('acc').length;
+  c.textContent=a.n||b.n?(a.n-figPending('ses').length)+'/'+a.L:'';if(sb)sb.textContent=pn?'🎴 '+pn+(pn===1?' figurita sin abrir':' figuritas sin abrir'):a.n||b.n?'Por sesión '+a.n+'/'+a.L+' · Acumuladas '+b.n+'/'+b.L:'Una cada 500 kg en una sesión'}
+/* el sobre (HTML) de unas figuritas de una página: el álbum muestra pegadas las ya abiertas */
+function packBlock(idxs,k){k=k||'ses';const F=FIG[k].list(),o=figOpened(k),nset=new Set(idxs),L=F.length,show=idxs.slice(0,12),pre=[...o].filter(i=>!nset.has(i)&&i<L).length;
+  return `<div class="pk-stage"><button type="button" class="pk-pack${k==='acc'?' acc':''}" aria-label="Abrir el sobre"><span class="pk-flap"></span><span class="pk-face"><b>CLARITY</b><i>${k==='acc'?'🏆':'🎴'}</i><span>${idxs.length} ${idxs.length===1?'figurita':'figuritas'}</span><small>Tocá para abrir</small></span></button>`+
+    `<div class="pk-cards ${idxs.length>12?'xs':idxs.length>6?'sm':''}">${show.map((i,j)=>`<span class="stk lg pk-card${k==='acc'?' acc':''}" data-pk="${i}" style="--k:${j}"><i>${F[i].e}</i><b>${esc(F[i].n)}</b><small>${fmtN(F[i].kg,0)} kg</small></span>`).join('')}</div></div>`+
     (idxs.length>12?`<span class="wk-s-sub pk-more">y ${idxs.length-12} más en el sobre</span>`:'')+
-    `<div class="pk-album" id="pk-album" hidden data-rest="${idxs.slice(12).join(',')}"><div class="pk-grid">${WK_OBJ.map((ob,i)=>`<span class="pk-slot${o.has(i)&&!nset.has(i)?' on':''}" data-slot="${i}">${o.has(i)&&!nset.has(i)?ob[1]:''}</span>`).join('')}</div><span class="wk-s-sub" id="pk-cnt">${pre} de ${L}</span></div>`}
-/* hoja con un sobre para abrir (figuritas de entrenamientos anteriores) */
-function openPackSheet(idxs,title,back){if(!idxs.length)return;
-  openSheet(`<div class="sheet-head">${back?'<button class="iconbtn" type="button" id="pk-back" aria-label="Volver">‹</button>':''}<h2>${esc(title||'Sobre de figuritas')}</h2>${closeBtn}</div><div class="wk-s pk-s pk-sheet"><b class="wk-s-big">🎴 ${idxs.length} ${idxs.length===1?'figurita':'figuritas'}</b>${packBlock(idxs)}<button class="btn mini-btn pk-go" type="button" id="pk-alb">Ver el álbum</button></div>`);
+    `<div class="pk-album" hidden data-rest="${idxs.slice(12).join(',')}"><div class="pk-grid">${F.map((f,i)=>`<span class="pk-slot${o.has(i)&&!nset.has(i)?' on':''}" data-slot="${i}">${o.has(i)&&!nset.has(i)?f.e:''}</span>`).join('')}</div><span class="wk-s-sub pk-cnt">${pre} de ${L}</span></div>`}
+const packBox=(k,idxs,head,btn)=>`<div class="wk-s pk-s" data-kind="${k}" data-idx="${idxs.join(',')}">${head}${packBlock(idxs,k)}${btn||''}</div>`;
+function packWire(scope,onAlb){scope.querySelectorAll('.pk-s[data-kind]').forEach(bx=>{const pk=bx.querySelector('.pk-pack');if(pk)pk.addEventListener('click',()=>packOpen(bx,bx.dataset.idx.split(',').filter(x=>x!=='').map(Number),bx.dataset.kind),{once:true});
+  const al=bx.querySelector('.pk-go');if(al&&onAlb)al.addEventListener('click',()=>onAlb(bx.dataset.kind))})}
+/* hoja con uno o dos sobres para abrir (figuritas de entrenamientos anteriores) */
+function openPackSheet(groups,title,back){groups=groups.filter(g=>g.idxs.length);if(!groups.length)return;
+  openSheet(`<div class="sheet-head">${back?'<button class="iconbtn" type="button" id="pk-back" aria-label="Volver">‹</button>':''}<h2>${esc(title||'Sobre de figuritas')}</h2>${closeBtn}</div>`+
+    groups.map(g=>packBox(g.kind,g.idxs,`<span class="wk-s-k">${FIG[g.kind].lbl}</span><b class="wk-s-big">${g.kind==='acc'?'🏆':'🎴'} ${g.idxs.length} ${g.idxs.length===1?'figurita':'figuritas'}</b>`,`<button class="btn mini-btn pk-go" type="button">Ver el álbum</button>`).replace('class="wk-s pk-s"','class="wk-s pk-s pk-sheet"')).join(''));
   const sh=root.querySelector('.sheet');if(back){sheetBack=back;sh.querySelector('#pk-back').addEventListener('click',()=>{sheetBack=null;back()})}
-  sh.querySelector('#pk-pack').addEventListener('click',()=>packOpen(sh,idxs),{once:true});
-  sh.querySelector('#pk-alb').addEventListener('click',()=>{openLogros();sheetBack=null})}
-/* sobre de figuritas: se abre, salen las figuritas y se pegan en el álbum */
-function packOpen(sh,idxs){const pk=sh.querySelector('#pk-pack'),cards=[...sh.querySelectorAll('.pk-card')],alb=sh.querySelector('#pk-album'),cnt=sh.querySelector('#pk-cnt');
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,T=reduce?0:1;let have=sh.querySelectorAll('.pk-slot.on').length;lgMarkOpen(idxs);
+  packWire(sh,k=>{sheetBack=null;openLogros(k)})}
+/* sobre de figuritas: se abre, salen las figuritas y se pegan en el álbum (box = el .pk-s) */
+function packOpen(box,idxs,k){k=k||'ses';const F=FIG[k].list(),L=F.length,pk=box.querySelector('.pk-pack'),cards=[...box.querySelectorAll('.pk-card')],alb=box.querySelector('.pk-album'),cnt=box.querySelector('.pk-cnt');
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,T=reduce?0:1;let have=box.querySelectorAll('.pk-slot.on').length;figMarkOpen(k,idxs);
   try{ensureAudio()}catch(e){}try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
   pk.classList.add('open');
-  setTimeout(()=>{pk.classList.add('gone');sh.querySelector('#pk-cards').classList.add('show');cards.forEach(c=>c.classList.add('in'))},380*T);
+  setTimeout(()=>{pk.classList.add('gone');box.querySelector('.pk-cards').classList.add('show');cards.forEach(c=>c.classList.add('in'))},380*T);
   const showAt=380*T+(260+cards.length*140)*T+700*T;
   setTimeout(()=>{alb.hidden=false;alb.classList.add('show');
-    cards.forEach((c,k)=>setTimeout(()=>{const sl=alb.querySelector('[data-slot="'+c.dataset.pk+'"]');if(!sl)return;const a=c.getBoundingClientRect(),b=sl.getBoundingClientRect();
+    cards.forEach((c,j)=>setTimeout(()=>{const sl=alb.querySelector('[data-slot="'+c.dataset.pk+'"]');if(!sl)return;const a=c.getBoundingClientRect(),b=sl.getBoundingClientRect();
       const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2),sc=Math.max(.2,b.width/a.width);
       c.style.transition=`transform ${450*T}ms cubic-bezier(.5,-0.2,.4,1.2),opacity ${450*T}ms`;c.style.transform=`translate(${dx}px,${dy}px) scale(${sc})`;c.style.opacity='0.2';
-      setTimeout(()=>{sl.textContent=WK_OBJ[+c.dataset.pk][1];sl.classList.add('on','stuck');c.style.visibility='hidden';have++;if(cnt)cnt.textContent=have+' de '+WK_OBJ.length;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-        if(k===cards.length-1){const rest=(alb.dataset.rest||'').split(',').filter(Boolean);rest.forEach((r,j)=>setTimeout(()=>{const sl2=alb.querySelector('[data-slot="'+r+'"]');if(sl2){sl2.textContent=WK_OBJ[+r][1];sl2.classList.add('on','stuck');have++;if(cnt)cnt.textContent=have+' de '+WK_OBJ.length}},j*120*T));
-          setTimeout(()=>{try{prJingle()}catch(e){}sh.querySelector('.pk-s').classList.add('done');const stg=sh.querySelector('.pk-stage');if(stg)stg.classList.add('gone');const mo=sh.querySelector('.pk-more');if(mo)mo.remove()},(rest.length*120+200)*T)}},450*T)},k*(cards.length>6?300:420)*T))},showAt)}
-/* álbum de logros por entrenamiento: escalones de 500 kg en una sola sesión */
-function openLogros(){const st=lgState(),op=lgOpened(),pend=lgPending();
+      setTimeout(()=>{sl.textContent=F[+c.dataset.pk].e;sl.classList.add('on','stuck');c.style.visibility='hidden';have++;if(cnt)cnt.textContent=have+' de '+L;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+        if(j===cards.length-1){const rest=(alb.dataset.rest||'').split(',').filter(Boolean);rest.forEach((r,q)=>setTimeout(()=>{const sl2=alb.querySelector('[data-slot="'+r+'"]');if(sl2){sl2.textContent=F[+r].e;sl2.classList.add('on','stuck');have++;if(cnt)cnt.textContent=have+' de '+L}},q*120*T));
+          setTimeout(()=>{try{prJingle()}catch(e){}box.classList.add('done');const stg=box.querySelector('.pk-stage');if(stg)stg.classList.add('gone');const mo=box.querySelector('.pk-more');if(mo)mo.remove();stkTool()},(rest.length*120+200)*T)}},450*T)},j*(cards.length>6?300:420)*T))},showAt)}
+/* álbum de calcomanías: dos páginas */
+function openLogros(page){page=page==='acc'?'acc':'ses';const k=page,F=FIG[k].list(),st=FIG[k].st(),op=figOpened(k),pend=figPending(k),pOther=figPending(k==='acc'?'ses':'acc').length;
   openSheet(`<div class="sheet-head"><h2>Calcomanías</h2>${closeBtn}</div>`+
-    `<div class="stk-top"><div><b>${st.n}</b><span> de ${st.L}</span><small>Calcomanías ganadas</small></div><div class="stk-tot"><span>Tu mejor sesión</span><b>${fmtN(st.best,0)} kg</b></div></div>`+
+    `<div class="seg seg-sm stk-mode"><button type="button" data-apage="ses" aria-pressed="${k==='ses'}">Por sesión</button><button type="button" data-apage="acc" aria-pressed="${k==='acc'}">Acumuladas${pOther&&k==='ses'?' 🎴':''}</button></div>`+
+    `<div class="stk-top"><div><b>${st.n}</b><span> de ${st.L}</span><small>${k==='acc'?'Acumuladas':'Por sesión'}</small></div><div class="stk-tot"><span>${k==='acc'?'Total levantado':'Tu mejor sesión'}</span><b>${fmtN(st.best,0)} kg</b></div></div>`+
     `<div class="goal-bar stk-bar"><i style="width:${(st.n/st.L*100).toFixed(1)}%"></i></div>`+
-    (pend.length?`<div class="pk-pend"><span class="pk-mini">🎴</span><span><b>Tenés ${pend.length} ${pend.length===1?'figurita':'figuritas'} sin abrir</b><small>De tus entrenamientos anteriores</small></span><button class="btn btn-primary mini-btn" type="button" id="lg-open">Abrir sobre</button></div>`:'')+
-    `<p class="status" style="margin:0">Al terminar cada entrenamiento te toca la figura de lo que levantaste: una cada ${fmtN(WK_STEP,0)} kg en una misma sesión, hasta ${fmtN(WK_STEP*st.L,0)} kg. Cada una se gana una sola vez, y si pasás varias de una, se ganan todas juntas.${st.next?'':' ¡Las tenés todas!'}</p>`+
-    `<div class="stk-grid">${WK_OBJ.map((o,i)=>i<st.n&&!op.has(i)?`<span class="stk off pend"><i>🎴</i><small>${fmtN(o[0],0)} kg</small></span>`:i<st.n?`<button type="button" data-lg="${i}" class="stk lg"><i>${o[1]}</i><b>${esc(lgName(o))}</b><small>${fmtN(o[0],0)} kg</small></button>`:`<span class="stk off"><i>?</i><small>${fmtN(o[0],0)} kg</small></span>`).join('')}</div>`);
+    (pend.length?`<div class="pk-pend"><span class="pk-mini">${k==='acc'?'🏆':'🎴'}</span><span><b>Tenés ${pend.length} ${pend.length===1?'figurita':'figuritas'} sin abrir</b><small>${k==='acc'?'Por todo lo que levantaste':'De tus entrenamientos anteriores'}</small></span><button class="btn btn-primary mini-btn" type="button" id="lg-open">Abrir sobre</button></div>`:'')+
+    `<p class="status" style="margin:0">${k==='acc'?`Una cada ${fmtN(ACC_STEP,0)} kg sumando todos tus entrenamientos, hasta ${fmtN(ACC_STEP*st.L,0)} kg. Son figuras gigantes: ninguna se puede levantar en un solo día.`:`Al terminar cada entrenamiento te toca la figura de lo que levantaste: una cada ${fmtN(WK_STEP,0)} kg en una misma sesión, hasta ${fmtN(WK_STEP*st.L,0)} kg. Cada una se gana una sola vez, y si pasás varias de una, se ganan todas juntas.`}${st.next?'':' ¡Las tenés todas!'}</p>`+
+    `<div class="stk-grid">${F.map((f,i)=>i<st.n&&!op.has(i)?`<span class="stk off pend${k==='acc'?' acc':''}"><i>${k==='acc'?'🏆':'🎴'}</i><small>${fmtN(f.kg,0)} kg</small></span>`:i<st.n?`<button type="button" data-lg="${i}" class="stk lg${k==='acc'?' acc':''}"><i>${f.e}</i><b>${esc(f.n)}</b><small>${fmtN(f.kg,0)} kg</small></button>`:`<span class="stk off"><i>?</i><small>${fmtN(f.kg,0)} kg</small></span>`).join('')}</div>`);
   const sh=root.querySelector('.sheet');sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.id==='lg-open'){openPackSheet(pend,'Sobre de figuritas',()=>openLogros());return}
-    if(b.dataset.lg!=null){const i=+b.dataset.lg,o=WK_OBJ[i];
-      openSheet(`<div class="sheet-head"><button class="iconbtn" type="button" id="stk-back" aria-label="Volver">‹</button><h2>${fmtN(o[0],0)} kg</h2>${closeBtn}</div><div class="stk-one"><span class="stk lg big"><i>${o[1]}</i><b>${esc(lgName(o))}</b><small>${fmtN(o[0],0)} kg en una sesión</small></span></div>`+
-        `<p class="status" style="margin:0">${esc(o[2].replace(/^./,c=>c.toUpperCase()))} pesa unos ${fmtN(o[0],0)} kg.${st.at[i]?' Lo desbloqueaste entrenando el '+esc(longDate(st.at[i]))+'.':''}</p>`);
-      sheetBack=()=>openLogros();root.querySelector('#stk-back').addEventListener('click',()=>{sheetBack=null;openLogros()})}})}
+    if(b.dataset.apage){openLogros(b.dataset.apage);return}
+    if(b.id==='lg-open'){openPackSheet([{kind:k,idxs:pend}],'Sobre de figuritas',()=>openLogros(k));return}
+    if(b.dataset.lg!=null){const i=+b.dataset.lg,f=F[i];
+      openSheet(`<div class="sheet-head"><button class="iconbtn" type="button" id="stk-back" aria-label="Volver">‹</button><h2>${fmtN(f.kg,0)} kg</h2>${closeBtn}</div><div class="stk-one"><span class="stk lg big${k==='acc'?' acc':''}"><i>${f.e}</i><b>${esc(f.n)}</b><small>${fmtN(f.kg,0)} kg ${k==='acc'?'en total':'en una sesión'}</small></span></div>`+
+        `<p class="status" style="margin:0">${esc(f.n)} pesa unos ${fmtN(f.kg,0)} kg.${st.at[i]?' La ganaste entrenando el '+esc(longDate(st.at[i]))+'.':''}</p>`);
+      sheetBack=()=>openLogros(k);root.querySelector('#stk-back').addEventListener('click',()=>{sheetBack=null;openLogros(k)})}})}
 /* ajustar el tiempo de una sesión en vivo (si te olvidaste de darle play) */
 function openTimeAdjust(start,label,cb){const st=new Date(start);const mins=Math.max(0,Math.round((Date.now()-start)/60000));
   openSheet(`<div class="sheet-head"><h2>Ajustar el tiempo</h2>${closeBtn}</div><p class="welcome-lead">Si empezaste antes de darle play, corregilo acá. ${esc(label)}</p>`+
@@ -5582,9 +5611,9 @@ function openWorkout(id,fresh){const w=state.workouts[id];if(!w)return;const rt=
     `<div class="wk-rt">${rt?`<span class="s">Rutina: <b>${esc(rt.name)}</b></span>`:''}<span class="hc-btns"><button class="btn" type="button" id="wo-sl">Ver logros</button><button class="btn" type="button" id="wo-stk">🎴 Calcular calcomanías</button><button class="btn" type="button" id="wo-rt">Guardar como rutina</button></span></div>`+
     `<div class="actions"><button class="btn btn-danger" type="button" id="wo-del">Eliminar</button><div class="right"><button class="btn" type="button" id="wo-edit">Editar</button>${fresh?'<button class="btn btn-primary" type="button" data-close>Listo</button>':'<button class="btn" type="button" id="wo-again">Repetir</button>'}</div></div>`);
   const sh=root.querySelector('.sheet');sh.querySelector('#wo-edit').addEventListener('click',()=>editWorkout(id));const ag=sh.querySelector('#wo-again');if(ag)ag.addEventListener('click',()=>{closeSheet();startLive(null,w)});
-  sh.querySelector('#wo-rt').addEventListener('click',()=>openSaveRoutine(id,()=>openWorkout(id,fresh)));sh.querySelector('#wo-sl').addEventListener('click',()=>wkSlides(id,()=>openWorkout(id,fresh)));sh.querySelector('#wo-stk').addEventListener('click',()=>{const got=lgFromWorkout(w),op=lgOpened(),pend=got.filter(i=>!op.has(i));
-    if(pend.length){openPackSheet(pend,'Calcomanías de este entrenamiento',()=>openWorkout(id,fresh));return}
-    toast(got.length?(got.length===1?'La calcomanía de este entrenamiento ya está pegada en tu álbum':'Las '+got.length+' calcomanías de este entrenamiento ya están pegadas en tu álbum'):'Este entrenamiento no superó tu récord de ese momento, así que no dio calcomanías nuevas ('+fmtN(+w.volume||0,0)+' kg).')});
+  sh.querySelector('#wo-rt').addEventListener('click',()=>openSaveRoutine(id,()=>openWorkout(id,fresh)));sh.querySelector('#wo-sl').addEventListener('click',()=>wkSlides(id,()=>openWorkout(id,fresh)));sh.querySelector('#wo-stk').addEventListener('click',()=>{const g1=lgFromWorkout(w),g2=accFromWorkout(w),o1=figOpened('ses'),o2=figOpened('acc'),p1=g1.filter(i=>!o1.has(i)),p2=g2.filter(i=>!o2.has(i));
+    if(p1.length||p2.length){openPackSheet([{kind:'ses',idxs:p1},{kind:'acc',idxs:p2}],'Calcomanías de este entrenamiento',()=>openWorkout(id,fresh));return}
+    const n=g1.length+g2.length;toast(n?(n===1?'La calcomanía de este entrenamiento ya está pegada en tu álbum':'Las '+n+' calcomanías de este entrenamiento ya están pegadas en tu álbum'):'Este entrenamiento no superó tu récord de ese momento ni llegó a otros 50.000 kg acumulados, así que no dio calcomanías nuevas.')});
   const del=sh.querySelector('#wo-del');del.addEventListener('click',()=>{if(!del.classList.contains('armed')){del.classList.add('armed');del.textContent='Tocá de nuevo para eliminar';return}remove('workouts',id);closeSheet();toast('Entrenamiento eliminado')})}
 
 /* ---------- editar entrenamientos guardados ---------- */
@@ -7529,7 +7558,7 @@ function openTrucoRename(key,back){const p=truStats().find(y=>y.k===key);if(!p){
   q('#tr-save').addEventListener('click',async()=>{const v=q('#tr-in').value.trim();if(!v){toast('Escribí un nombre.');return}const ex=others.find(n=>personKey(n)===personKey(v));
     if(ex&&!await askDlg(`Ya existe <b>${esc(ex)}</b>. ¿Es la misma persona que <b>${esc(p.name)}</b>? Se van a sumar todas sus partidas.`,'Sí, unirlos','No'))return;apply(v)});
   drawPool()}
-setTimeout(truLive,1500);setTimeout(stkTool,1600);$('#stk-open').addEventListener('click',()=>openLogros());$('#truco-hist').addEventListener('click',()=>openTrucoHist());$('#truco-open').addEventListener('click',()=>{tru().cur?openTruco():openTrucoSetup()});
+setTimeout(truLive,1500);setTimeout(stkTool,1600);$('#stk-open').addEventListener('click',()=>openLogros(!figPending('ses').length&&figPending('acc').length?'acc':'ses'));$('#truco-hist').addEventListener('click',()=>openTrucoHist());$('#truco-open').addEventListener('click',()=>{tru().cur?openTruco():openTrucoSetup()});
 /* ---------- detalle de cada comida (desayuno, almuerzo...) ---------- */
 function openSlotDetail(sl){const draw=()=>{const l=mealsOf(cmDay).filter(([,m])=>m.slot===sl),s=sumM(l);const yday=mealsOf(shiftDay(cmDay,-1)).some(([,m])=>m.slot===sl);
     const dayTxt=cmDay===todayStr()?'Hoy':cmDay===shiftDay(todayStr(),-1)?'Ayer':longDate(cmDay);
