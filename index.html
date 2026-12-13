@@ -1879,6 +1879,20 @@ input[type=time]{color:var(--ink);font:inherit;color-scheme:light}
 .fs-big{display:flex;flex-direction:column;align-items:center;padding:14px 0 4px}.fs-big b{font-size:44px;line-height:1}.fs-big span{color:var(--muted);font-size:13px;margin-top:4px}.fs-why{margin:6px 0 12px;padding-left:18px;display:flex;flex-direction:column;gap:8px;line-height:1.4}
 .fs-win.off{background:var(--surface-2);border-color:var(--line)}.fs-sch.on{background:color-mix(in srgb,var(--c5) 12%,var(--surface))}.warn-t{color:#B7791F}
 .chk-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0}.chk-row input{width:20px;height:20px;margin-top:2px;accent-color:var(--hi)}.chk-row span{display:flex;flex-direction:column;gap:2px}.chk-row small{color:var(--muted);font-size:12px}
+.dz-card{display:flex;flex-direction:column;gap:6px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,#E0A100 35%,var(--line));background:color-mix(in srgb,#E0A100 10%,var(--surface));text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.dz-top{display:flex;align-items:center;gap:10px}.dz-top>span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1}.dz-top small{color:var(--muted);font-size:12px}.dz-ic{font-size:20px}
+.dz-bar{position:relative;height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden}.dz-bar i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#E0A100,#3FA34D);border-radius:8px}.dz-bar s{position:absolute;top:0;bottom:0;width:2px;background:var(--surface)}
+.dz-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.dz-card p{margin:0;font-size:13px;line-height:1.35}
+.dz-steps{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}.dz-steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:1px solid var(--line)}.dz-steps li.on{border-color:#E0A100;background:color-mix(in srgb,#E0A100 10%,var(--surface))}.dz-steps li>span:first-child{font-size:20px}.dz-steps li>span:last-child{display:flex;flex-direction:column;gap:2px}.dz-steps small{color:var(--muted);font-size:12px}
+.rv-top{display:flex;align-items:center;gap:10px;margin:-2px 0 4px;min-height:26px}.rv-top .link-btn{white-space:nowrap}.rv-prog{flex:1;height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden}.rv-prog i{display:block;height:100%;background:var(--hi);border-radius:6px;transition:width .25s}.rv-n{font-size:12px;color:var(--muted);min-width:34px;text-align:right}
+.rv-q{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 4px 10px}.rv-q .rv-ic{font-size:42px;line-height:1}.rv-q h3{margin:0;font-size:20px;font-family:var(--font-display);font-weight:600;line-height:1.25}.rv-q p{margin:0;color:var(--muted);font-size:13.5px}
+.rv-q.sm{flex-direction:row;justify-content:center;padding:4px 0 8px}.rv-q.sm .rv-ic{font-size:24px}.rv-q.sm h3{font-size:17px}
+.rv-yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rv-yn .btn{padding:14px;font-size:16px;justify-content:center}
+.rv-wide{width:100%;margin-top:12px;justify-content:center}.rv-cfg{display:block;margin:14px auto 0}
+.rv-opts,.rv-chips{display:flex;flex-wrap:wrap;gap:6px}.rv-body .rv-chips{justify-content:center}.rv-opts button,.rv-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}.rv-opts button[aria-pressed="true"],.rv-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--hi) 18%,var(--surface));border-color:var(--hi)}
+.rv-opts+input{margin-top:8px}
+.rv-added{list-style:none;padding:0;margin:8px 0 0}.rv-x,.rv-added li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:var(--surface)}.rv-x>span:nth-child(2),.rv-added li>span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.rv-x small,.rv-added small{color:var(--muted);font-size:12px}.rv-x{cursor:pointer}
+.rv-add{display:flex;justify-content:center;gap:18px;margin-top:10px}.rv-form{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
 </style>
 
 <div class="app">
@@ -2811,33 +2825,106 @@ function openNote(id){
     remove('notes',id);closeSheet();toast('Nota eliminada')})}
 }
 
-/* ---------- revisión diaria ---------- */
-function openReview(){
-  const today=todayStr();
-  openSheet('<div class="sheet-head"><h2>Revisión de las 20 h</h2>'+closeBtn+'</div>'+
-    '<div class="step" style="border-top:0;padding-top:0"><h3>1. ¿Qué terminaste?</h3><p>Tachá lo hecho. Si algo cambió de prioridad, tocalo para recalificarlo.</p><ul class="review-list" id="r-list"></ul></div>'+
-    '<div class="step"><h3>2. Pendientes nuevos de la semana</h3>'+taskFieldsHtml('r')+'<div class="actions"><div class="right"><button class="btn" type="button" id="r-add">Agregar pendiente</button></div></div></div>'+
-    '<div class="step"><h3>3. Dos líneas para el diario</h3><textarea id="r-diary" rows="3" placeholder="¿Cómo fue el día?"></textarea></div>'+
-    '<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="r-finish">Terminar revisión</button></div></div>',true);
+/* ---------- revisión diaria: preguntas por las áreas que elegiste (rv) ---------- */
+const RV_AREAS={
+  trabajo:{icon:'💼',name:'Trabajo',of:'del trabajo',cat:'Trabajo',q:'¿Hay algo del trabajo para anotar?',hint:'Reuniones, entregas, llamados, clientes…',ph:'Ej.: mandar el presupuesto'},
+  estudio:{icon:'📚',name:'Estudio',of:'de los estudios',cat:'Estudio',q:'¿Tenés algo de los estudios?',hint:'Entregas, exámenes, lecturas, clases…',ph:'Ej.: entregar el TP'},
+  deporte:{icon:'🏋️',name:'Deporte',of:'del deporte',cat:'Personal',q:'¿Algo del deporte o del entrenamiento?',hint:'Partidos, turnos, entrenar, comprar algo…',ph:'Ej.: reservar la cancha'},
+  casa:{icon:'🏠',name:'Casa',of:'de la casa',cat:'Casa',q:'¿Hay algo de la casa?',hint:'Compras, arreglos, trámites, limpieza…',ph:'Ej.: llamar al plomero'},
+  plata:{icon:'💰',name:'Plata',of:'de plata',cat:'Personal',q:'¿Tenés que pagar o cobrar algo?',hint:'Vencimientos, transferencias, cuotas…',ph:'Ej.: pagar la tarjeta'},
+  salud:{icon:'🩺',name:'Salud',of:'de salud',cat:'Personal',q:'¿Algo de tu salud?',hint:'Turnos, estudios, remedios…',ph:'Ej.: sacar turno con el dentista'},
+  familia:{icon:'👨‍👩‍👧',name:'Familia y amigos',of:'con familia o amigos',cat:'Personal',q:'¿Algo con tu familia o tus amigos?',hint:'Cumpleaños, visitas, llamados, regalos…',ph:'Ej.: comprar un regalo'},
+  personal:{icon:'🙂',name:'Personal',of:'personal',cat:'Personal',q:'¿Algo personal que no quieras olvidar?',hint:'Trámites, ideas, hobbies…',ph:'Ej.: renovar el DNI'}};
+const RV_ORDER=Object.keys(RV_AREAS);
+const rvList=()=>{const r=prefs().revAreas;return Array.isArray(r)?r:null};
+const rvSort=l=>l.filter(a=>typeof a==='string'&&RV_AREAS[a]).sort((a,b)=>RV_ORDER.indexOf(a)-RV_ORDER.indexOf(b)).concat(l.filter(a=>a&&typeof a==='object'));
+function rvItems(){const out=[],td=todayStr();
+  (rvList()||[]).forEach(a=>{if(typeof a==='string'){if(RV_AREAS[a])out.push(Object.assign({key:a},RV_AREAS[a]))}
+    else if(a&&a.k==='ev'){if(a.date&&a.date<td)return;const n=a.date?Math.round((parseYmd(a.date)-parseYmd(td))/864e5):null;
+      out.push({key:'ev-'+a.id,icon:a.icon||'⭐',name:a.name,of:'de '+a.name,cat:'Personal',q:'¿Hay algo que preparar para '+a.name+'?',hint:(n==null?'':n===0?'¡Es hoy! ':'Faltan '+n+(n===1?' día. ':' días. '))+'Compras, llamados, reservas, pagos…',ph:'Ej.: confirmar una reserva'})}
+    else if(a&&a.k==='cu')out.push({key:'cu-'+a.id,icon:a.icon||'📝',name:a.name,of:'de '+a.name,cat:'Personal',q:a.q||('¿Hay algo de '+a.name+'?'),hint:'',ph:'Escribí qué'})});
+  return out}
+function revBody(){const it=rvItems();return it.length?'Unas preguntas rápidas: '+it.slice(0,3).map(a=>a.name.toLowerCase()).join(', ')+(it.length>3?' y más':'')+'. Solo sí o no.':'Tachá lo que hiciste y anotá lo que viene para mañana.'}
+/* editor de áreas: chips + eventos + preguntas propias (en el perfil, en la revisión y en su propia hoja) */
+function rvEdHtml(){return `<div class="rv-ed"><div class="rv-chips">${RV_ORDER.map(k=>`<button type="button" class="rv-chip" data-rvk="${k}" aria-pressed="false">${RV_AREAS[k].icon} ${RV_AREAS[k].name}</button>`).join('')}</div><div class="rv-xl"></div><div class="rv-add"><button type="button" class="link-btn" data-rvadd="ev">+ Evento importante</button><button type="button" class="link-btn" data-rvadd="cu">+ Pregunta propia</button></div><div class="rv-form" hidden></div></div>`}
+function rvEdBind(scope,list){const ed=scope.querySelector('.rv-ed');if(!ed)return;
+  const sync=()=>{ed.querySelectorAll('[data-rvk]').forEach(b=>b.setAttribute('aria-pressed',list.includes(b.dataset.rvk)));
+    ed.querySelector('.rv-xl').innerHTML=list.filter(a=>a&&typeof a==='object').map(a=>`<div class="rv-x" data-rvedit="${esc(a.id)}"><span>${esc(a.icon||(a.k==='ev'?'⭐':'📝'))}</span><span><b>${esc(a.name)}</b><small>${a.k==='ev'?(a.date?esc(longDate(a.date))+(a.date<todayStr()?' · ya pasó':''):'Sin fecha'):esc(a.q||'')}</small></span><button type="button" class="iconbtn" data-rvdel="${esc(a.id)}" aria-label="Quitar">✕</button></div>`).join('')};
+  const form=(k,a)=>{const f=ed.querySelector('.rv-form');f.hidden=false;f.dataset.k=k;f.dataset.id=a?a.id:'';
+    f.innerHTML=(k==='ev'?`<div class="field"><label for="rvf-name">¿Qué evento?</label><input type="text" id="rvf-name" maxlength="40" placeholder="Ej.: mudanza, examen final, viaje"></div><div class="field"><label for="rvf-date">¿Cuándo es?</label><input type="date" id="rvf-date"></div>`
+      :`<div class="field"><label for="rvf-name">Nombre corto</label><input type="text" id="rvf-name" maxlength="30" placeholder="Ej.: Iglesia"></div><div class="field"><label for="rvf-q">La pregunta</label><input type="text" id="rvf-q" maxlength="90" placeholder="Ej.: ¿Hay algo para preparar de la iglesia?"></div>`)+
+      `<div class="actions"><div class="right"><button class="btn" type="button" data-rvcancel="1">Cancelar</button><button class="btn btn-primary" type="button" data-rvok="1">${a?'Guardar':'Agregar'}</button></div></div>`;
+    f.querySelector('#rvf-name').value=a?a.name:'';if(k==='ev')f.querySelector('#rvf-date').value=a&&a.date||'';else f.querySelector('#rvf-q').value=a&&a.q||'';f.querySelector('#rvf-name').focus()};
+  ed.addEventListener('click',e=>{const b=e.target.closest('[data-rvk],[data-rvadd],[data-rvdel],[data-rvok],[data-rvcancel],[data-rvedit]');if(!b)return;const f=ed.querySelector('.rv-form');
+    if(b.dataset.rvk){const k=b.dataset.rvk,i=list.indexOf(k);if(i>=0)list.splice(i,1);else list.push(k);sync()}
+    else if(b.dataset.rvdel){e.stopPropagation();const i=list.findIndex(a=>a&&a.id===b.dataset.rvdel);if(i>=0)list.splice(i,1);sync()}
+    else if(b.dataset.rvadd)form(b.dataset.rvadd,null);
+    else if(b.dataset.rvedit){const a=list.find(x=>x&&x.id===b.dataset.rvedit);if(a)form(a.k,a)}
+    else if(b.dataset.rvcancel){f.hidden=true;f.innerHTML=''}
+    else if(b.dataset.rvok){const name=f.querySelector('#rvf-name').value.trim();if(!name){toast('Poné un nombre');f.querySelector('#rvf-name').focus();return}
+      let o;if(f.dataset.k==='ev')o={k:'ev',name,date:f.querySelector('#rvf-date').value||null,icon:'⭐'};
+      else{let q=f.querySelector('#rvf-q').value.trim()||('¿Hay algo de '+name+'?');if(!/^¿/.test(q))q='¿'+q;if(!/\?$/.test(q))q+='?';o={k:'cu',name,q,icon:'📝'}}
+      const i=f.dataset.id?list.findIndex(a=>a&&a.id===f.dataset.id):-1;if(i>=0)list[i]=Object.assign({},list[i],o);else list.push(Object.assign({id:uid()},o));
+      f.hidden=true;f.innerHTML='';sync()}});
+  sync()}
+function openRevAreas(back){const list=(rvList()||[]).slice();
+  openSheet(`<div class="sheet-head"><h2>Preguntas de la revisión</h2>${closeBtn}</div><p class="status" style="margin:0">Cada noche te pregunto por estas partes de tu vida. Contestás sí o no y, si es sí, qué es y para cuándo.</p>${rvEdHtml()}<button class="btn btn-primary" type="button" id="rva-ok" style="width:100%">Guardar</button>`);
+  if(back)sheetBack=back;const sh=root.querySelector('.sheet');rvEdBind(sh,list);
+  sh.querySelector('#rva-ok').addEventListener('click',()=>{setPrefs({revAreas:rvSort(list)});toast('Preguntas guardadas');if(back){sheetBack=null;back()}else closeSheet()})}
+
+let rvS=null;
+function openReview(){rvS={i:0,sub:null,added:[],when:'sem',imp:'normal'};rvBuild();rvRender()}
+function rvBuild(){const pend=Object.values(state.tasks).some(t=>!t.done)||Object.values(state.tasks).some(t=>t.done&&t.doneAt&&ymd(new Date(t.doneAt))===todayStr());
+  rvS.steps=(rvList()?[]:['setup']).concat(pend?['done']:[],rvItems().map(a=>'a:'+a.key),['diary','end'])}
+const rvHead=(ic,q,h)=>`<div class="rv-q"><span class="rv-ic">${ic}</span><h3>${esc(q)}</h3>${h?`<p>${esc(h)}</p>`:''}</div>`;
+function rvAddedHtml(key){const l=rvS.added.filter(x=>(!key||x.key===key)&&state.tasks[x.id]);if(!l.length)return'';
+  return `<ul class="rv-added">${l.map(x=>{const t=state.tasks[x.id];return `<li><span>✓</span><span><b>${esc(t.title)}</b><small>${t.due?esc(dueInfo(t.due).t):'Sin fecha'} · ${+t.imp>=5?'muy importante':+t.imp<=2?'poco importante':'importancia normal'}</small></span><button type="button" class="iconbtn" data-rvundo="${esc(x.id)}" aria-label="Borrar">✕</button></li>`}).join('')}</ul>`}
+function rvDiary(){const d=root.querySelector('#r-diary');if(d)saveJournal(todayStr(),d.value)}
+function rvTyped(){const w=root.querySelector('#rv-what'),st=rvS&&rvS.steps[rvS.i];if(w&&w.value.trim()&&st&&st.startsWith('a:')){const a=rvItems().find(x=>x.key===st.slice(2));if(a&&rvSave(a))return 1}return 0}
+function rvSave(a){const sh=root.querySelector('.sheet'),title=sh.querySelector('#rv-what').value.trim(),td=todayStr();
+  if(!title){toast('Escribí qué es');sh.querySelector('#rv-what').focus();return false}
+  let due=null,urg=2;const w=rvS.when;
+  if(w==='hoy'){due=td;urg=5}else if(w==='man'){due=shiftDay(td,1);urg=4}else if(w==='sem'){due=shiftDay(weekStartOf(td),6);urg=3}else if(w==='prox'){due=shiftDay(weekStartOf(td),13);urg=2}
+  else if(w==='otra'){due=sh.querySelector('#rv-date').value||null;if(!due){toast('Elegí la fecha');return false}const n=Math.round((parseYmd(due)-parseYmd(td))/864e5);urg=n<=1?5:n<=3?4:n<=7?3:2}
+  const id=uid();put('tasks',id,{title:title.slice(0,140),note:'',imp:{poco:2,normal:3,mucho:5}[rvS.imp]||3,urg,due,time:null,cat:a.cat,area:a.key,done:false,createdAt:Date.now()});
+  rvS.added.push({id,key:a.key});return true}
+function rvRender(){const N=rvS.steps.length;if(rvS.i>=N)rvS.i=N-1;const st=rvS.steps[rvS.i];let body='',foot='';
+  const next=t=>`<button class="btn btn-primary rv-wide" type="button" data-rvnext="1">${t}</button>`,cfg='<button class="link-btn rv-cfg" type="button" data-rvcfg="1">⚙️ Cambiar las preguntas</button>';
+  if(st==='setup'){rvS.ed=rvS.ed||(rvList()||[]).slice();body=rvHead('🧭','¿Sobre qué querés que te pregunte?','Elegí las partes de tu vida que querés repasar cada noche. Después solo contestás sí o no.')+rvEdHtml();foot=next('Seguir')}
+  else if(st==='done'){body=rvHead('✅','¿Terminaste algo hoy?','Tocá lo que ya hiciste.')+'<ul class="review-list" id="r-list"></ul>';foot=next('Seguir')}
+  else if(st.startsWith('a:')){const a=rvItems().find(x=>x.key===st.slice(2));if(!a){rvS.steps.splice(rvS.i,1);return rvRender()}
+    if(rvS.sub==='form'){body=`<div class="rv-q sm"><span class="rv-ic">${a.icon}</span><h3>${esc(a.name)}</h3></div>`+
+      `<div class="field"><label for="rv-what">¿Qué?</label><input type="text" id="rv-what" maxlength="140" placeholder="${esc(a.ph)}" enterkeyhint="done"></div>`+
+      `<div class="field"><span class="lbl">¿Para cuándo?</span><div class="rv-opts">${[['hoy','Hoy'],['man','Mañana'],['sem','Esta semana'],['prox','La próxima'],['sin','Sin fecha'],['otra','📅 Otra fecha']].map(([k,t])=>`<button type="button" data-rvw="${k}" aria-pressed="${rvS.when===k}">${t}</button>`).join('')}</div><input type="date" id="rv-date"${rvS.when==='otra'?'':' hidden'}></div>`+
+      `<div class="field"><span class="lbl">¿Qué tan importante?</span><div class="seg">${[['poco','Poco'],['normal','Normal'],['mucho','Mucho']].map(([k,t])=>`<button type="button" data-rvi="${k}" aria-pressed="${rvS.imp===k}">${t}</button>`).join('')}</div></div>`;
+      foot=`<button class="btn btn-primary rv-wide" type="button" data-rvsave="1">Anotar</button>`}
+    else if(rvS.sub==='more'){body=`<div class="rv-q"><span class="rv-ic">${a.icon}</span><h3>¿Algo más ${esc(a.of)}?</h3></div>`+rvAddedHtml(a.key)+`<div class="rv-yn"><button class="btn" type="button" data-rvyn="no">No, seguir</button><button class="btn btn-primary" type="button" data-rvyn="si">Sí, otra</button></div>`}
+    else{body=rvHead(a.icon,a.q,a.hint)+rvAddedHtml(a.key)+`<div class="rv-yn"><button class="btn" type="button" data-rvyn="no">No</button><button class="btn btn-primary" type="button" data-rvyn="si">Sí</button></div>`+cfg}}
+  else if(st==='diary'){body=rvHead('📓','¿Cómo fue el día?','Dos líneas alcanzan. Si no tenés ganas, seguí de largo.')+'<textarea id="r-diary" rows="4" placeholder="Hoy…"></textarea>';foot=next('Seguir')}
+  else{const n=rvS.added.filter(x=>state.tasks[x.id]).length;body=rvHead('🌙','¡Listo!',n?'Anotaste '+n+(n===1?' pendiente nuevo.':' pendientes nuevos.'):'No anotaste nada nuevo. ¡Día tranquilo!')+rvAddedHtml()+cfg;
+    foot=`<button class="btn btn-primary rv-wide" type="button" id="r-finish">Terminar revisión</button>`}
+  openSheet(`<div class="sheet-head"><h2>Revisión de las 20 h</h2>${closeBtn}</div><div class="rv-top">${rvS.i>0||rvS.sub?'<button class="link-btn" type="button" data-rvback="1">‹ Atrás</button>':''}<div class="rv-prog"><i style="width:${Math.round((rvS.i+1)/N*100)}%"></i></div><span class="rv-n">${rvS.i+1} de ${N}</span></div><div class="rv-body">${body}${foot}</div>`);
   reviewOpen=true;const sh=root.querySelector('.sheet');
-  renderReviewList();
-  let read=bindTaskFields(sh,'r',{});
-  sh.querySelector('#r-add').addEventListener('click',()=>{const v=read();if(!v.title){toast('Escribí el nombre del pendiente.');sh.querySelector('#r-title').focus();return}
-    const n=Object.assign({done:false,createdAt:Date.now()},v);put('tasks',uid(),n);toast('Agregado a '+QUADS[quad(n)].name);
-    sh.querySelector('#r-title').value='';sh.querySelector('#r-note').value='';sh.querySelector('#r-due').value='';sh.querySelector('#r-time').value='';sh.querySelector('#r-cat').value='';sh.querySelector('#r-title').focus()});
-  sh.querySelector('#r-title').addEventListener('keydown',e=>{if(e.key==='Enter')sh.querySelector('#r-add').click()});
-  const rd=sh.querySelector('#r-diary');rd.value=(state.journal[today]&&state.journal[today].text)||'';
-  // lo que quedó escrito sin tocar "Agregar pendiente" también se guarda
-  const keepTyped=()=>{const v=read();let n=0;if(v.title){put('tasks',uid(),Object.assign({done:false,createdAt:Date.now()},v));n++;sh.querySelector('#r-title').value=''}
-    if(rd.value.trim()!==((state.journal[today]&&state.journal[today].text)||'').trim())saveJournal(today,rd.value);return n};
-  sh.addEventListener('click',e=>{if(e.target.closest('[data-close]')){const n=keepTyped();if(n)toast('Guardé el pendiente que estabas escribiendo')}},true);
-  sh.querySelector('#r-finish').addEventListener('click',()=>{const n=keepTyped();if(n)toast('Guardé el pendiente que estabas escribiendo');saveJournal(today,rd.value);
-    put('meta','state',Object.assign({},state.meta.state||{},{lastReview:today}));closeSheet();toast('Revisión lista. ¡Buen descanso!')});
-}
+  if(st==='done')renderReviewList();
+  if(st==='setup')rvEdBind(sh,rvS.ed);
+  const rd=sh.querySelector('#r-diary');if(rd){const j=state.journal[todayStr()];rd.value=(j&&j.text)||''}
+  const w=sh.querySelector('#rv-what');if(w){setTimeout(()=>w.focus(),60);w.addEventListener('keydown',e=>{if(e.key==='Enter')sh.querySelector('[data-rvsave]').click()})}
+  sh.addEventListener('click',e=>{if(e.target.closest('[data-close]')){rvDiary();if(rvTyped())toast('Guardé el pendiente que estabas escribiendo')}},true);
+  sh.addEventListener('click',e=>{const b=e.target.closest('[data-rvback],[data-rvnext],[data-rvyn],[data-rvw],[data-rvi],[data-rvsave],[data-rvundo],[data-rvcfg],#r-finish');if(!b)return;const d=b.dataset;
+    if(d.rvback){rvDiary();if(rvS.sub)rvS.sub=null;else{rvS.i=Math.max(0,rvS.i-1);const p=rvS.steps[rvS.i];rvS.sub=p&&p.startsWith('a:')&&rvS.added.some(x=>'a:'+x.key===p)?'more':null}rvRender()}
+    else if(d.rvnext){if(st==='setup'){setPrefs({revAreas:rvSort(rvS.ed)});rvS.ed=null;rvBuild();rvS.i=0}else{rvDiary();rvS.i++}rvS.sub=null;rvRender()}
+    else if(d.rvyn){if(d.rvyn==='no'){rvS.i++;rvS.sub=null}else{rvS.sub='form';rvS.when='sem';rvS.imp='normal'}rvRender()}
+    else if(d.rvw){rvS.when=d.rvw;sh.querySelectorAll('[data-rvw]').forEach(x=>x.setAttribute('aria-pressed',x===b));const dt=sh.querySelector('#rv-date');dt.hidden=d.rvw!=='otra';if(!dt.hidden&&!dt.value)dt.value=shiftDay(todayStr(),2)}
+    else if(d.rvi){rvS.imp=d.rvi;sh.querySelectorAll('[data-rvi]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+    else if(d.rvsave){const a=rvItems().find(x=>x.key===st.slice(2));if(a&&rvSave(a)){rvS.sub='more';rvRender()}}
+    else if(d.rvundo){remove('tasks',d.rvundo);rvS.added=rvS.added.filter(x=>x.id!==d.rvundo);toast('Pendiente borrado');rvRender()}
+    else if(d.rvcfg){rvOpenCfg()}
+    else if(b.id==='r-finish'){put('meta','state',Object.assign({},state.meta.state||{},{lastReview:todayStr()}));closeSheet();toast('Revisión lista. ¡Buen descanso!')}})}
+function rvOpenCfg(){rvDiary();const cur=rvS.steps[rvS.i];openRevAreas(()=>{rvBuild();const j=rvS.steps.indexOf(cur);rvS.i=j>=0?j:Math.min(rvS.i,rvS.steps.length-1);rvS.sub=null;rvRender()})}
 function renderReviewList(){const ul=root.querySelector('#r-list');if(!ul)return;
   const pend=Object.entries(state.tasks).filter(([,t])=>!t.done).sort(sortTasks);
   const doneToday=Object.entries(state.tasks).filter(([,t])=>t.done&&t.doneAt&&ymd(new Date(t.doneAt))===todayStr());
-  ul.innerHTML=(pend.concat(doneToday)).map(([id,t])=>taskItem(t,id)).join('')||'<li class="empty">No tenés pendientes cargados.</li>'}
+  ul.innerHTML=(pend.concat(doneToday)).map(([id,t])=>taskItem(t,id).replace('data-act="edit"','data-act="toggle"')).join('')||'<li class="empty">No tenés pendientes cargados.</li>'}
 $('#open-review').addEventListener('click',openReview);
 $('#banner-review').addEventListener('click',openReview);
 // el botón "editar" dentro de la revisión abre la hoja de tarea; al cerrarla se vuelve a la matriz
@@ -2963,6 +3050,7 @@ function openProfile(first){
     '<div class="row2"><div class="field"><label for="p-bday">Tu cumpleaños</label><input type="date" id="p-bday"></div>'+
     '<div class="field"><label for="p-sex">Sexo</label><select id="p-sex"><option value="">Prefiero no decir</option><option value="f">Femenino</option><option value="m">Masculino</option></select></div></div>'+
     '<p class="status" style="margin:0">El sexo se usa para calcular tu gasto de calorías y, si sos mujer, para ofrecerte el calendario menstrual en Físico. Queda privado en tu app.</p>'+
+    '<div class="field"><span class="lbl">Revisión de las 20 h · ¿sobre qué te pregunto cada noche?</span>'+rvEdHtml()+'</div>'+
     '<div class="field"><label for="p-asst">Nombre de tu asistente</label><input type="text" id="p-asst" maxlength="24" placeholder="Clara"></div>'+
     '<div class="switch-row"><span>Letra grande<small>Agranda textos y botones en toda la app.</small></span><button class="switch" type="button" role="switch" id="p-big" aria-checked="'+(!!prefs().big)+'" aria-label="Letra grande"></button></div>'+
     '<div class="switch-row"><span>Versículo del día<small>Muestra un versículo bíblico en la pantalla principal.</small></span><button class="switch" type="button" role="switch" id="p-verses" aria-checked="'+(!!prefs().verses)+'" aria-label="Mostrar versículo del día"></button></div>'+
@@ -2975,6 +3063,7 @@ function openProfile(first){
   const sh=root.querySelector('.sheet');
   sh.querySelector('#p-name').value=p.name||'';sh.querySelector('#p-bday').value=p.birthday||'';sh.querySelector('#p-asst').value=p.assistant||'';sh.querySelector('#p-sex').value=p.sex||'';
   setTimeout(()=>sh.querySelector('#p-name').focus(),50);
+  const rvl=(rvList()||[]).slice();rvEdBind(sh,rvl);
   {const bg=sh.querySelector('#p-big');bg.addEventListener('click',()=>{const on=bg.getAttribute('aria-checked')!=='true';bg.setAttribute('aria-checked',on);setPrefs({big:on})})}
   {const pb=sh.querySelector('#p-backup');if(pb)pb.addEventListener('click',openBackup)}
   {const pp=sh.querySelector('#p-people');if(pp)pp.addEventListener('click',()=>openPeople(()=>openProfile(false)))}
@@ -2985,6 +3074,7 @@ function openProfile(first){
     const name=sh.querySelector('#p-name').value.trim();
     if(!name){toast('Decime cómo querés que te llame.');sh.querySelector('#p-name').focus();return}
     const assistant=sh.querySelector('#p-asst').value.trim()||'Clara';
+    if(rvl.length||rvList())setPrefs({revAreas:rvSort(rvl)});
     put('meta','profile',Object.assign({},p,{name,birthday:sh.querySelector('#p-bday').value||null,sex:sh.querySelector('#p-sex').value||null,assistant,updatedAt:Date.now()}));
     closeSheet();toast(first?'¡Listo, '+name+'! Soy '+assistant+'.':'Datos guardados')});
 }
@@ -7651,14 +7741,15 @@ function fastSuggest(){const n=nutri()||{},p=profile()||{},sx=p.sex,a=ageNow(),k
   return{v,stop:false,why}}
 function openFastSch(){const f=fastSch()||{from:'20:00',to:'22:00',rem:true};
   const body=()=>{const fr=root.querySelector('#fsch-from').value||f.from,to=root.querySelector('#fsch-to').value||f.to,len=schLen({from:fr,to}),g=Math.round((1440-len)/60*10)/10,sg=fastSuggest();
-    root.querySelector('#fsch-sum').innerHTML=`Comés <b>${fmtN(len/60,len%60?1:0)} h</b> y ayunás <b>${fmtN(g,g%1?1:0)} h</b> por día.`+(g>sg.v+0.01?`<br><span class="warn-t">Es más de lo que te sugiero (${sg.v} h).${g>18?' Ayunar más de 18 h todos los días conviene hablarlo antes con un profesional.':''}</span>`:'')};
+    root.querySelector('#fsch-sum').innerHTML=`Comés <b>${fmtN(len/60,len%60?1:0)} h</b> y ayunás <b>${fmtN(g,g%1?1:0)} h</b> por día.`+(g>sg.v+0.01?`<br><span class="warn-t">Es más de lo que te sugiero (${sg.v} h).${g>18?' Ayunar más de 18 h todos los días conviene hablarlo antes con un profesional.':''}</span>`:'')+
+      (()=>{const bd=root.querySelector('#fsch-bed').value;if(!bd)return'';const gap=(hm2m(bd)-hm2m(to)+1440)%1440;return gap<180?`<br><span class="warn-t">Te acostás a las ${bd}: tu última comida queda ${fmtDur(gap)} antes de dormir. Lo ideal son 3 h: terminá a las ${pad(Math.floor(((hm2m(bd)-180+1440)%1440)/60))}:${pad((hm2m(bd)-180+1440)%60)} o cená más liviano.</span>`:`<br>Dejás ${fmtDur(gap)} de digestión antes de dormir ✓`})()};
   openSheet(`<div class="sheet-head"><h2>Horario para comer</h2>${closeBtn}</div><p class="status" style="margin:0">Elegí entre qué horas comés. Fuera de ese horario es tu ayuno.</p>`+
-    `<div class="row2"><div class="field"><label for="fsch-from">Empiezo a comer</label><input type="time" id="fsch-from" value="${f.from}"></div><div class="field"><label for="fsch-to">Último bocado</label><input type="time" id="fsch-to" value="${f.to}"></div></div><p class="status" id="fsch-sum" style="margin:0"></p>`+
+    `<div class="row2"><div class="field"><label for="fsch-from">Empiezo a comer</label><input type="time" id="fsch-from" value="${f.from}"></div><div class="field"><label for="fsch-to">Último bocado</label><input type="time" id="fsch-to" value="${f.to}"></div></div><div class="field"><label for="fsch-bed">Me acuesto a las (opcional)</label><input type="time" id="fsch-bed" value="${dzBed()}"></div><p class="status" id="fsch-sum" style="margin:0"></p>`+
     `<label class="chk-row"><input type="checkbox" id="fsch-rem"${f.rem!==false?' checked':''}><span><b>Avisarme</b><small>Cuando se abre la ventana, 30 min antes de que cierre y al cerrar</small></span></label>`+
     `<button class="btn btn-primary" type="button" id="fsch-ok" style="width:100%">Guardar horario</button>${fastSch()?'<button class="btn" type="button" id="fsch-del" style="width:100%">Quitar horario</button>':''}`);
   const sh=root.querySelector('.sheet');body();sh.addEventListener('input',body);sh.addEventListener('change',body);
   sh.querySelector('#fsch-ok').addEventListener('click',()=>{const fr=sh.querySelector('#fsch-from').value,to=sh.querySelector('#fsch-to').value;if(!fr||!to||fr===to){toast('Elegí dos horarios distintos');return}
-    setPrefs({fastSch:{from:fr,to,rem:sh.querySelector('#fsch-rem').checked}});closeSheet();renderFast();toast('Horario guardado: de '+fr+' a '+to)});
+    setPrefs({fastSch:{from:fr,to,rem:sh.querySelector('#fsch-rem').checked},bedTime:sh.querySelector('#fsch-bed').value||''});closeSheet();renderFast();toast('Horario guardado: de '+fr+' a '+to)});
   const del=sh.querySelector('#fsch-del');if(del)del.addEventListener('click',()=>{setPrefs({fastSch:null});closeSheet();renderFast();toast('Horario quitado')})}
 function openFastWhy(){const sg=fastSuggest(),cur=+prefs().fastGoal||16;
   openSheet(`<div class="sheet-head"><h2>Tu ventana de ayuno</h2>${closeBtn}</div><div class="fs-big"><b>${sg.v} h</b><span>de ayuno · ${24-sg.v} h para comer</span></div><ul class="fs-why">${sg.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
@@ -7679,12 +7770,54 @@ function schWin(now){now=now||Date.now();const f=fastSch();if(!f)return null;con
 /* ventana para comer: con horario, la del horario; si no, desde que cortaste el ayuno hasta 24 h menos la meta; null si no aplica */
 function fastWindow(){if(fastSch()){if(activeFast())return null;const w=schWin();return w&&w.open?{from:w.from,close:w.close,g:fastGoalNow(),sch:true}:null}if(activeFast())return null;const l=Object.values(state.fasts||{}).filter(f=>f.end&&f.start).sort((a,b)=>b.end-a.end)[0];if(!l)return null;
   const g=+l.goal||16,close=l.end+Math.max(1,24-g)*3600000;return close>Date.now()&&Date.now()-l.end<24*3600000?{from:l.end,close,g}:null}
+/* ---------- digestión y azúcar en sangre (dz) ---------- */
+const DZ_PH=[[0,'🟠','Sube el azúcar','La glucosa sube y llega a su punto más alto entre los 30 y los 60 min.'],[60,'🟡','Baja el azúcar','La insulina la va bajando. El estómago sigue trabajando.'],[120,'🟢','Vuelve a lo normal','La glucosa ya está casi en su nivel de siempre y el estómago se va vaciando.'],[180,'😴','Digestión avanzada','El estómago está casi vacío: buen momento para acostarte.']];
+const dzBed=()=>prefs().bedTime||'';
+const dzHm=d=>{d=new Date(d);return pad(d.getHours())+':'+pad(d.getMinutes())};
+/* última comida de las últimas 4 h: el inicio del ayuno, la última comida cargada ese día o la hora que corregiste */
+function dzAt(){const now=Date.now();let t=0;const af=activeFast();if(af&&+af[1].start<=now)t=+af[1].start;
+  Object.values(state.meals||{}).forEach(m=>{const c=+m.createdAt;if(c&&c<=now&&m.date===ymd(new Date(c))&&c>t)t=c});
+  const fx=prefs().dzFix;if(fx&&+fx.at&&+fx.set>=t&&+fx.at<=now)t=+fx.at;
+  return t&&now-t<4*3600000?t:0}
+/* tu hora de dormir después de comer a la hora t */
+function dzBedAfter(t){const b=dzBed();if(!b)return 0;const d=new Date(t);d.setHours(+b.slice(0,2),+b.slice(3,5),0,0);if(d.getTime()<t-2*3600000)d.setDate(d.getDate()+1);return d.getTime()}
+function dzCard(){const t=dzAt();
+  if(!t)return `<button type="button" class="fs-tip" id="dz-open"><span>🚶</span><span><b>Después de comer</b><small>Caminá 10–15 min y esperá 3 h para acostarte · tocá para ver por qué</small></span><span class="chev">›</span></button>`;
+  const m=(Date.now()-t)/60000,ph=DZ_PH.filter(p=>m>=p[0]).pop(),b=dzBedAfter(t),tips=[];
+  if(m<60)tips.push('🚶 <b>Caminá 10–15 min ahora:</b> baja el pico de azúcar.');else if(m<120)tips.push('🚶 Si no caminaste, todavía te sirve moverte 10 min.');
+  if(m<180)tips.push('😴 Ideal acostarte desde las <b>'+dzHm(t+3*3600000)+'</b>.');
+  if(b&&m<180&&b-t<3*3600000)tips.push('<span class="warn-t">⚠️ Te acostás a las '+dzBed()+(b>t?': quedarían '+fmtDur((b-t)/60000)+' de digestión.':'.')+' Lo ideal son 3 h.</span>');
+  return `<button type="button" class="dz-card" id="dz-open"><span class="dz-top"><span class="dz-ic">${ph[1]}</span><span><b>${ph[2]}</b><small>Comiste a las ${dzHm(t)} · hace ${fmtDur(m)}</small></span><span class="chev">›</span></span><span class="dz-bar"><i style="width:${Math.min(100,m/180*100).toFixed(1)}%"></i><s style="left:33.3%"></s><s style="left:66.6%"></s></span><span class="dz-lbl"><span>Comida</span><span>1 h</span><span>2 h</span><span>3 h</span></span>${tips.map(x=>`<p>${x}</p>`).join('')}</button>`}
+/* "ya podés dormir": 3 h después de la cena (una comida desde las 18 h) o, con horario fijo y sin cena cargada, 3 h después del cierre de hoy */
+function dzSleepAt(){let t=dzAt();const h=t?new Date(t).getHours():-1;if(t&&!(h>=18||h<4))t=0;
+  if(!t){const f=fastSch();if(f){const d=new Date();d.setHours(+f.to.slice(0,2),+f.to.slice(3,5),0,0);if(d.getTime()>Date.now()+12*3600000)d.setDate(d.getDate()-1);t=d.getTime()}}
+  return t?{t,at:t+3*3600000}:null}
+const dzSleepMsg=z=>'Pasaron 3 h desde que comiste ('+dzHm(z.t)+'): ya hiciste la mayor parte de la digestión. Buen momento para acostarte. ¡Buenas noches!';
+function dzInApp(){if(window.ClarityNative||!loaded.has('meals'))return;const np=prefs().notif||{};if(np.dz===false)return;const z=dzSleepAt();if(!z||Date.now()<z.at||Date.now()>z.at+90*60000)return;
+  const k='z'+z.t;let seen='';try{seen=localStorage.getItem('clarity-dzbed')||''}catch(e){}if(seen===k)return;try{localStorage.setItem('clarity-dzbed',k)}catch(e){}setTimeout(()=>toast('😴 '+dzSleepMsg(z)),5000)}
+/* aviso dentro de la ventana para comer si cierra muy cerca de tu hora de dormir */
+function dzWinTip(close){const b=dzBedAfter(close);if(!b||b-close>=3*3600000)return'';return `<small class="warn-t">⚠️ Te acostás a las ${dzBed()}: lo ideal es terminar de comer a las ${dzHm(b-3*3600000)}</small>`}
+function openDigest(){const t=dzAt(),m=t?(Date.now()-t)/60000:-1;
+  openSheet(`<div class="sheet-head"><h2>Después de comer</h2>${closeBtn}</div>`+
+    `<p class="status" style="margin:0">Cuando comés, el azúcar en sangre (glucosa) sube y después vuelve a bajar. Después de una comida normal, el estómago tarda unas 3 h en vaciarse.</p>`+
+    `<ol class="dz-steps">${DZ_PH.map((p,i)=>`<li class="${t&&m>=p[0]&&(i===3||m<DZ_PH[i+1][0])?'on':''}"><span>${p[1]}</span><span><b>${['0 a 1 h','1 a 2 h','2 a 3 h','Desde las 3 h'][i]} · ${p[2]}</b><small>${p[3]}</small></span></li>`).join('')}</ol>`+
+    `<span class="lbl">Qué te recomiendo</span><ul class="fs-why"><li><b>Caminá 10 a 15 min</b> al terminar de comer, mejor dentro de la primera media hora. Baja el pico de azúcar y ayuda a la digestión. Alcanza con paso tranquilo.</li><li><b>Esperá 3 h para acostarte.</b> Si fue una comida pesada o con mucha grasa, mejor 4 h; si fue algo liviano, 2 h. Acostarse antes da más acidez y se duerme peor.</li><li>Si te tenés que acostar antes, hacelo del <b>lado izquierdo</b> y con la cabeza un poco más alta.</li><li>Las harinas y lo dulce solos suben más el azúcar. Con verduras, proteína o fibra sube menos.</li></ul>`+
+    `<div class="row2"><div class="field"><label for="dz-at">Comí a las</label><input type="time" id="dz-at" value="${t?dzHm(t):''}"></div><div class="field"><label for="dz-bed">Me acuesto a las</label><input type="time" id="dz-bed" value="${dzBed()}"></div></div><p class="status" id="dz-sum" style="margin:0"></p>`+
+    (SPORTS.caminata?`<button class="btn btn-primary" type="button" id="dz-walk" style="width:100%">🚶 Anotar caminata de 15 min</button>`:'')+
+    `<p class="status" style="margin:0">Es información general, no una indicación médica. Si tenés diabetes, reflujo o tomás medicación para el azúcar, seguí lo que te diga tu médico.</p>`);
+  const sh=root.querySelector('.sheet');
+  const sum=()=>{const at=dzAt(),el=sh.querySelector('#dz-sum');if(!at){el.innerHTML=dzBed()?'Para dormir a las '+dzBed()+', lo ideal es terminar de comer a las '+dzHm(new Date(2000,0,1,+dzBed().slice(0,2),+dzBed().slice(3,5)).getTime()-3*3600000)+'.':'';return}
+    const b=dzBedAfter(at);el.innerHTML='Ideal acostarte desde las <b>'+dzHm(at+3*3600000)+'</b>.'+(b?(b-at<3*3600000?' <span class="warn-t">Te acostás a las '+dzBed()+': '+(b>at?'quedarían '+fmtDur((b-at)/60000)+' de digestión':'ya pasó tu hora de dormir')+'. Si podés, esperá un poco más o la próxima cená más temprano o más liviano.</span>':' Te acostás a las '+dzBed()+': dejás '+fmtDur((b-at)/60000)+' ✓'):'')};
+  sum();
+  sh.querySelector('#dz-at').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const d=new Date();d.setHours(+v.slice(0,2),+v.slice(3,5),0,0);if(d.getTime()>Date.now())d.setDate(d.getDate()-1);setPrefs({dzFix:{at:d.getTime(),set:Date.now()}});sum();renderFast()});
+  sh.querySelector('#dz-bed').addEventListener('change',e=>{setPrefs({bedTime:e.target.value||''});sum();renderFast()});
+  const w=sh.querySelector('#dz-walk');if(w)w.addEventListener('click',()=>{closeSheet();openActivity(null,{sport:'caminata',dur:15})})}
 function renderFast(){const el=$('#cm-fast');if(!el)return;const af=activeFast();clearInterval(fastTimer);fastTimer=null;
   const hist=Object.values(state.fasts).filter(f=>f.end).sort((a,b)=>b.start-a.start).slice(0,7);
   if(af){const [id,f]=af,h=(Date.now()-f.start)/3600000,g=+f.goal||16,ph=FAST_PH.filter(p=>h>=p[0]).pop(),end=new Date(f.start+g*3600000);
-    el.innerHTML=`<div class="block-head"><h3>Ayuno</h3><span class="s">Meta ${fmtN(g,Math.abs(g-Math.round(g))<0.05?0:1)} h · termina ${pad(end.getHours())}:${pad(end.getMinutes())}</span></div><div class="fast-row">${ring(h/g,false,Math.floor(h)+':'+pad(Math.floor(h%1*60)),h>=g?'¡meta cumplida!':'de '+fmtN(g,Math.abs(g-Math.round(g))<0.05?0:1)+' h')}<div class="stack" style="gap:6px"><b>${ph[1]}</b><span class="s">${ph[2]}</span><button class="btn btn-primary mini-btn" type="button" id="fast-stop" data-fid="${esc(id)}">Terminar ayuno</button><button class="link-btn" type="button" data-fedit="${esc(id)}">Corregir hora de inicio</button></div></div>`;
+    el.innerHTML=`<div class="block-head"><h3>Ayuno</h3><span class="s">Meta ${fmtN(g,Math.abs(g-Math.round(g))<0.05?0:1)} h · termina ${pad(end.getHours())}:${pad(end.getMinutes())}</span></div><div class="fast-row">${ring(h/g,false,Math.floor(h)+':'+pad(Math.floor(h%1*60)),h>=g?'¡meta cumplida!':'de '+fmtN(g,Math.abs(g-Math.round(g))<0.05?0:1)+' h')}<div class="stack" style="gap:6px"><b>${ph[1]}</b><span class="s">${ph[2]}</span><button class="btn btn-primary mini-btn" type="button" id="fast-stop" data-fid="${esc(id)}">Terminar ayuno</button><button class="link-btn" type="button" data-fedit="${esc(id)}">Corregir hora de inicio</button></div></div>${dzAt()?dzCard():''}`;
     if(view==='comida')fastTimer=setInterval(()=>{if(view==='comida')renderFast();else{clearInterval(fastTimer)}},30000)}
-  else el.innerHTML=`<div class="block-head"><h3>Ayuno</h3>${hist.length?`<button class="link-btn" type="button" id="fast-hist">Último: ${fmtN((hist[0].end-hist[0].start)/3600000,1)} h · ver y editar</button>`:''}</div>${(()=>{const fw=fastWindow();if(!fw){const w=fastSch()&&schWin();if(!w||w.open)return'';const o=new Date(w.from),c=new Date(w.close),td=ymd(o)===todayStr();return `<div class="fs-win off"><span>🌙</span><span><b>Ventana para comer: ${td?'hoy':'mañana'} de ${pad(o.getHours())}:${pad(o.getMinutes())} a ${pad(c.getHours())}:${pad(c.getMinutes())}</b><small>${(()=>{const l=(w.from-Date.now())/60000;return 'Abre en '+(l>=60?Math.floor(l/60)+' h '+pad(Math.floor(l%60))+' min':Math.max(1,Math.round(l))+' min')+(w.from-Date.now()>schLen(fastSch())*0+ (1440-schLen(fastSch()))*60000-3*3600000?' · si ya terminaste de comer, empezá el ayuno':'')})()}</small></span></div>`}const c=new Date(fw.close),left=(fw.close-Date.now())/60000;return `<div class="fs-win${left<=30?' soon':''}"><span>🍽</span><span><b>Ventana para comer abierta</b><small>Cierra a las ${pad(c.getHours())}:${pad(c.getMinutes())} · ${left>=60?'quedan '+fmtN(Math.floor(left/60),0)+' h '+pad(Math.floor(left%60))+' min':'quedan '+Math.max(1,Math.round(left))+' min'}</small></span></div>`})()}<div class="field"><span class="lbl">Ventana de ayuno</span>${fastSch()?'':`<div class="seg" id="fast-goal">${(()=>{const sg=fastSuggest();return [12,14,16,18].map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===(+prefs().fastGoal||16)}"${v===sg.v?' class="fs-sug"':''}>${v} h</button>`).join('')})()}</div>`}${(()=>{const f=fastSch();return `<button type="button" class="fs-tip fs-sch${f?' on':''}" id="fast-sch"><span>⏰</span><span><b>${f?'Como de '+f.from+' a '+f.to+' · ayuno de '+fmtN(fastGoalNow(),fastGoalNow()%1?1:0)+' h':'Horario fijo para comer'}</b><small>${f?(f.rem!==false?'Te aviso cuando abre, 30 min antes y al cerrar':'Sin avisos')+' · tocá para cambiarlo':'Elegí hasta qué hora comés y te aviso cada día'}</small></span><span class="chev">›</span></button>`})()}${(()=>{const sg=fastSuggest();return `<button type="button" class="fs-tip${sg.stop?' warn':''}" id="fast-why"><span>${sg.stop?'⚠️':'✨'}</span><span><b>${sg.stop?'No te recomiendo ayunar más de '+sg.v+' h':'Para vos: '+sg.v+' h de ayuno'}</b><small>${sg.stop?'Tocá para ver por qué':(24-sg.v)+' h para comer · tocá para ver por qué'}</small></span><span class="chev">›</span></button>`})()}</div>`+
+  else el.innerHTML=`<div class="block-head"><h3>Ayuno</h3>${hist.length?`<button class="link-btn" type="button" id="fast-hist">Último: ${fmtN((hist[0].end-hist[0].start)/3600000,1)} h · ver y editar</button>`:''}</div>${(()=>{const fw=fastWindow();if(!fw){const w=fastSch()&&schWin();if(!w||w.open)return'';const o=new Date(w.from),c=new Date(w.close),td=ymd(o)===todayStr();return `<div class="fs-win off"><span>🌙</span><span><b>Ventana para comer: ${td?'hoy':'mañana'} de ${pad(o.getHours())}:${pad(o.getMinutes())} a ${pad(c.getHours())}:${pad(c.getMinutes())}</b><small>${(()=>{const l=(w.from-Date.now())/60000;return 'Abre en '+(l>=60?Math.floor(l/60)+' h '+pad(Math.floor(l%60))+' min':Math.max(1,Math.round(l))+' min')+(w.from-Date.now()>schLen(fastSch())*0+ (1440-schLen(fastSch()))*60000-3*3600000?' · si ya terminaste de comer, empezá el ayuno':'')})()}</small></span></div>`}const c=new Date(fw.close),left=(fw.close-Date.now())/60000;return `<div class="fs-win${left<=30?' soon':''}"><span>🍽</span><span><b>Ventana para comer abierta</b><small>Cierra a las ${pad(c.getHours())}:${pad(c.getMinutes())} · ${left>=60?'quedan '+fmtN(Math.floor(left/60),0)+' h '+pad(Math.floor(left%60))+' min':'quedan '+Math.max(1,Math.round(left))+' min'}</small>${dzWinTip(fw.close)}</span></div>`})()}${dzCard()}<div class="field"><span class="lbl">Ventana de ayuno</span>${fastSch()?'':`<div class="seg" id="fast-goal">${(()=>{const sg=fastSuggest();return [12,14,16,18].map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===(+prefs().fastGoal||16)}"${v===sg.v?' class="fs-sug"':''}>${v} h</button>`).join('')})()}</div>`}${(()=>{const f=fastSch();return `<button type="button" class="fs-tip fs-sch${f?' on':''}" id="fast-sch"><span>⏰</span><span><b>${f?'Como de '+f.from+' a '+f.to+' · ayuno de '+fmtN(fastGoalNow(),fastGoalNow()%1?1:0)+' h':'Horario fijo para comer'}</b><small>${f?(f.rem!==false?'Te aviso cuando abre, 30 min antes y al cerrar':'Sin avisos')+' · tocá para cambiarlo':'Elegí hasta qué hora comés y te aviso cada día'}</small></span><span class="chev">›</span></button>`})()}${(()=>{const sg=fastSuggest();return `<button type="button" class="fs-tip${sg.stop?' warn':''}" id="fast-why"><span>${sg.stop?'⚠️':'✨'}</span><span><b>${sg.stop?'No te recomiendo ayunar más de '+sg.v+' h':'Para vos: '+sg.v+' h de ayuno'}</b><small>${sg.stop?'Tocá para ver por qué':(24-sg.v)+' h para comer · tocá para ver por qué'}</small></span><span class="chev">›</span></button>`})()}</div>`+
     `<div class="field"><span class="lbl">Última comida</span><div class="fast-from"><div class="time-step"><button type="button" class="iconbtn" data-fstep="-15" aria-label="15 minutos antes">−</button><b>${(()=>{const t=new Date(fastFrom());return pad(t.getHours())+':'+pad(t.getMinutes())})()}</b><button type="button" class="iconbtn" data-fstep="15" aria-label="15 minutos después"${fastOff>=0?' disabled':''}>+</button></div><div class="seg seg-sm">${[[0,'Ahora'],[-60,'Hace 1 h'],[-120,'Hace 2 h'],[-180,'Hace 3 h']].map(([v,t])=>`<button type="button" data-foff="${v}" aria-pressed="${fastOff===v}">${t}</button>`).join('')}</div></div></div>`+
     `<button class="btn btn-primary" type="button" id="fast-start" style="width:100%">Empezar ayuno de ${(()=>{const g=fastGoalFrom(fastFrom());return fmtN(g,Math.abs(g-Math.round(g))<0.05?0:1)})()} h · termina ${(()=>{const t=new Date(fastFrom()+fastGoalFrom(fastFrom())*3600000);return pad(t.getHours())+':'+pad(t.getMinutes())})()}</button>`+
     (hist.length?`<div class="fast-hist">${hist.map(f=>{const hh=(f.end-f.start)/3600000;return `<span title="${esc(longDate(ymd(new Date(f.start))))}" class="${hh>=(+f.goal||16)?'ok':''}"><i style="height:${Math.min(100,hh/20*100)}%"></i><small>${fmtN(hh,0)}h</small></span>`}).join('')}</div>`:'')+
@@ -8163,7 +8296,7 @@ function suppInApp(){if(window.ClarityNative||!loaded.has('supps'))return;const 
   setTimeout(()=>toast('💊 Te falta tomar '+due.map(x=>x[1].name).join(', ')+'. Tildalo en Comida.'),2600)}
 function fastInApp(){if(window.ClarityNative||!loaded.has('fasts'))return;const f=fastSch();if(f&&f.rem===false)return;const fw=fastWindow();if(!fw||fw.close-Date.now()>30*60000)return;const k='w'+fw.from;let seen='';try{seen=localStorage.getItem('clarity-fwin')||''}catch(e){}if(seen===k)return;try{localStorage.setItem('clarity-fwin',k)}catch(e){}
   const c=new Date(fw.close);setTimeout(()=>toast('🍽 Tu ventana para comer cierra a las '+pad(c.getHours())+':'+pad(c.getMinutes())+'. Después arranca el ayuno de '+fw.g+' h.'),3800)}
-function inAppReminder(){suppInApp();fastInApp();if(!nutri()||nutri().remind===false||!loaded.has('meals'))return;const h=new Date().getHours(),t=todayStr();const due=REM.filter(r=>h>=r[0]&&!mealsOf(t).some(([,m])=>m.slot===r[1])).pop();if(!due)return;
+function inAppReminder(){suppInApp();fastInApp();dzInApp();if(!nutri()||nutri().remind===false||!loaded.has('meals'))return;const h=new Date().getHours(),t=todayStr();const due=REM.filter(r=>h>=r[0]&&!mealsOf(t).some(([,m])=>m.slot===r[1])).pop();if(!due)return;
   let seen='';try{seen=localStorage.getItem('clarity-rem')||''}catch(e){}const k=t+due[1];if(seen===k)return;try{localStorage.setItem('clarity-rem',k)}catch(e){}setTimeout(()=>toast('🍽 '+due[2]),1200)}
 
 /* ---------- eventos ---------- */
@@ -8187,7 +8320,7 @@ $('#view-comida').addEventListener('click',e=>{const b=e.target.closest('button'
   else if(b.id==='cm-edit'){cmSetupOpen=true;renderComida()}
   else if(d.glass){const v=+d.glass,cur=+dailyOf(cmDay).water||0;setDaily(cmDay,{water:cur===v?v-1:v})}
   else if(d.fstep){fastOff=Math.min(0,Math.max(-24*60,fastOff+ +d.fstep));renderFast()}else if(d.foff!=null){fastOff=+d.foff;renderFast()}
-  else if(d.fedit)openFastEdit(d.fedit);else if(b.id==='fast-hist')openFastHistory();else if(b.closest('#fast-why'))openFastWhy();else if(b.closest('#fast-sch'))openFastSch();
+  else if(d.fedit)openFastEdit(d.fedit);else if(b.id==='fast-hist')openFastHistory();else if(b.closest('#fast-why'))openFastWhy();else if(b.closest('#dz-open'))openDigest();else if(b.closest('#fast-sch'))openFastSch();
  else if(b.id==='fast-start'){put('fasts',uid(),{start:fastFrom(),end:null,goal:fastGoalFrom(fastFrom())});fastOff=0;toast('Ayuno en marcha')}
   else if(b.id==='fast-stop'){const f=state.fasts[d.fid];put('fasts',d.fid,Object.assign({},f,{end:Date.now()}));const h=(Date.now()-f.start)/3600000;toast(h>=f.goal?'¡Cumpliste '+fmtN(h,1)+' h de ayuno!':'Ayuno terminado: '+fmtN(h,1)+' h')}
   else if(b.closest('#fast-goal')&&d.v){setPrefs({fastGoal:+d.v})}
@@ -8525,9 +8658,9 @@ let nbTimer=null;
 function nbPush(){if(!NB||backend!=='local')return;clearTimeout(nbTimer);nbTimer=setTimeout(()=>{try{NB.setWidgetData(JSON.stringify(nbData()))}catch(e){}nbNotifPush()},300)}
 /* ---------- recordatorios con la app cerrada ---------- */
 const NB_MEALS=[['desayuno',10,'¿Ya desayunaste?','Anotalo en Comida así no se te pasa.'],['almuerzo',14,'Te falta cargar el almuerzo','Tocá para anotarlo en Comida.'],['merienda',18,'¿Merendaste?','Cargalo ahora que te acordás.'],['cena',21,'Antes de cerrar el día','Cargá la cena en Comida.']];
-const nbNP=()=>Object.assign({rev:true,exp:true,meals:true,tasks:true,dues:true,week:true,pantry:true,sched:true,habits:true,supps:true,lead:30},prefs().notif||{});
+const nbNP=()=>Object.assign({rev:true,exp:true,meals:true,tasks:true,dues:true,week:true,pantry:true,sched:true,habits:true,supps:true,dz:true,lead:30},prefs().notif||{});
 function nbNotifCfg(){const np=nbNP(),rules=[],once=[];
-  if(np.rev)rules.push({id:'rev',h:20,m:0,title:'Revisión de las 20 h',body:'Tachá lo que hiciste y anotá lo que viene para mañana.',open:'review',cond:'review'});
+  if(np.rev)rules.push({id:'rev',h:20,m:0,title:'Revisión de las 20 h',body:(typeof revBody==='function'?revBody():'Tachá lo que hiciste y anotá lo que viene para mañana.'),open:'review',cond:'review'});
   if(np.exp)rules.push({id:'exp',h:23,m:0,title:'¿Cargaste los gastos de hoy?',body:'Todavía no anotaste ningún gasto hoy. Hacelo ahora que está fresco.',open:'newgasto',cond:'gasto'});
   if(np.meals&&typeof nutri==='function'&&nutri()&&nutri().remind!==false)NB_MEALS.forEach(([sl,h,t,b])=>rules.push({id:'meal-'+sl,h,m:0,title:t,body:b,open:'meal:'+sl,cond:'meal:'+sl}));
   if(np.week&&typeof weekSummary==='function'){const w=weekSummary(0);rules.push({id:'week',h:21,m:0,title:'Tu informe semanal está listo',body:w.text+' Tocá para ver el informe completo.',open:'weekreport',cond:'dow:0'})}
@@ -8553,6 +8686,8 @@ function nbNotifCfg(){const np=nbNP(),rules=[],once=[];
   if(fsch&&fsch.rem!==false){const hm=m=>{m=((m%1440)+1440)%1440;return[Math.floor(m/60),m%60]},o=hm2m(fsch.from),c=o+schLen(fsch),g=Math.round((1440-schLen(fsch))/60*10)/10;
     [['fsch-open',o,'🍽 Se abrió tu ventana para comer','Podés comer hasta las '+fsch.to+'.'],['fsch-30',c-30,'⏰ Te quedan 30 min para comer','A las '+fsch.to+' empieza tu ayuno de '+String(g).replace('.',',')+' h.'],['fsch-close',c,'🌙 Cerró tu ventana para comer','Empezá el ayuno en CLARITY: tocá acá.']]
       .forEach(([id,m,title,body])=>{const [h,mm]=hm(m);rules.push({id,h,m:mm,title,body,open:'comida',cond:''})})}
+  // ya es buen momento para dormir: 3 h después de la cena
+  if(np.dz&&typeof dzSleepAt==='function'){const z=dzSleepAt();if(z&&z.at>Date.now())once.push({id:'dzbed-'+ymd(new Date(z.t)),at:z.at,title:'😴 Ya es buen momento para dormir',body:dzSleepMsg(z),open:'comida',cond:''})}
   // fin del ayuno
   if(!fsch&&typeof fastWindow==='function'){const fw=fastWindow();if(fw){const at=fw.close-30*60000,c=new Date(fw.close),hm=String(c.getHours()).padStart(2,'0')+':'+String(c.getMinutes()).padStart(2,'0');if(at>Date.now())once.push({id:'fastwin-'+fw.from,at,title:'🍽 Tu ventana para comer cierra en 30 min',body:'A las '+hm+' arranca tu ayuno de '+fw.g+' h. Cuando termines de comer, empezalo en Comida.',open:'comida',cond:''})}}
   Object.entries(state.fasts||{}).forEach(([id,f])=>{if(f.end||!f.start)return;const at=f.start+(+f.goal||16)*3600e3;if(at>Date.now()&&!(fsch&&fsch.rem!==false))once.push({id:'fast-'+id,at,title:'¡Ayuno cumplido!',body:'Llegaste a las '+(+f.goal||16)+' h: se abre tu ventana para comer. Cuando cortes el ayuno, tocá Terminar en Comida.',open:'comida',cond:''})});
@@ -8573,6 +8708,7 @@ function openNotifSettings(){const draw=()=>{const np=nbNP(),st=nbNotifStatus();
       sw('rev','Revisión de las 20 h','Si todavía no la hiciste ese día.')+
       sw('exp','Gastos de las 23 h','Solo si no anotaste ningún gasto en el día.')+
       sw('meals','Comidas','A las 10, 14, 18 y 21 h, si te falta cargar esa comida.'+(hasN?'':' Se activa cuando configurás Comida.'))+
+      sw('dz','Hora de dormir','3 h después de la cena, cuando ya hiciste la digestión. Usa tu última comida desde las 18 h o tu horario fijo para comer.')+
       sw('tasks','Tareas con horario','Para turnos y entregas que tengan hora.')+
       sw('habits','Contadores','A la hora que elijas en cada contador.')+
       sw('supps','Suplementos','A la hora que elijas en cada suplemento, si todavía no lo tildaste.')+
