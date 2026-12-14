@@ -224,6 +224,8 @@ input[type=text],input[type=date],input[type=month],input[type=time],input[type=
 .money-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .mine,.vault-card{border-radius:18px;padding:16px;min-width:0;text-align:left}
 .mine{background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift)}
+.mine-split{margin:10px 0 8px}.ms-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--surface-2);gap:2px}.ms-bar i{display:block;height:100%;min-width:4px}.ms-bar .c{background:#3F7D4E}.ms-bar .d{background:#4A7BD0}
+.ms-leg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.ms-leg>div{display:flex;flex-direction:column;gap:1px}.ms-leg>div:last-child{text-align:right;align-items:flex-end}.ms-leg small{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}.ms-leg small i{width:9px;height:9px;border-radius:50%;display:inline-block}.ms-leg b{font-family:var(--font-display);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums;margin:0}
 .vault-card{background:repeating-linear-gradient(135deg,var(--surface-2) 0 9px,color-mix(in srgb,var(--surface-2) 55%,var(--bg)) 9px 18px);border:1.5px dashed color-mix(in srgb,var(--muted) 70%,transparent);color:var(--ink)}
 .money-top .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
 .money-top .lbl svg{width:14px;height:14px}
@@ -2040,7 +2042,7 @@ input[type=time]{color:var(--ink);font:inherit;color-scheme:light}
         <div class="notice" id="fin-in-notice" hidden><span class="notice-dot" aria-hidden="true"></span><p id="fin-in-txt"></p></div>
         <div class="notice" id="fin-bud-notice" hidden><span class="notice-dot" aria-hidden="true"></span><p id="fin-bud-txt"></p><button class="link-btn" type="button" id="fin-bud-go">Ver</button></div>
         <div class="money-top">
-          <div class="mine"><div class="mine-head"><span class="lbl">Lo mío</span><label class="mini-switch"><span>US$</span><button class="switch sm" type="button" role="switch" id="usd-switch" aria-checked="false" aria-label="Ver Lo mío en dólares"></button></label></div><b id="f-mine">$ 0</b><small id="f-mine-sub"></small><button class="link-btn mine-edit" type="button" id="f-mine-edit">Ajustar saldo</button></div>
+          <div class="mine"><div class="mine-head"><span class="lbl">Lo mío</span><label class="mini-switch"><span>US$</span><button class="switch sm" type="button" role="switch" id="usd-switch" aria-checked="false" aria-label="Ver Lo mío en dólares"></button></label></div><b id="f-mine">$ 0</b><div class="mine-split" id="f-split" hidden></div><small id="f-mine-sub"></small><button class="link-btn mine-edit" type="button" id="f-mine-edit">Ajustar saldo</button></div>
           <button class="vault-card" type="button" id="f-vault-open"><span class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg> Caja fuerte</span><b id="f-vault">$ 0</b><small id="f-vault-sub">Plata de terceros · Ver detalle</small></button>
           <div class="sum-line" id="f-sumall-box"><span>Total sumado <small>· lo mío + caja fuerte</small></span><b id="f-sumall">$ 0</b></div>
         </div>
@@ -3627,7 +3629,11 @@ function renderFinance(){if(!renderFinance.mig&&loaded.has('movs')&&loaded.has('
   let cash=0,debt=0,usd=0;accounts().forEach(([id,a])=>{if(a.type==='credito')debt+=Math.max(0,-bal[id]);else if(curOf(id)==='USD')usd+=bal[id];else cash+=bal[id]});
   {const on=!!prefs().showUsd,r=usdRate(),totalArs=cash-vaultTotal;$('#usd-switch').setAttribute('aria-checked',on);
    if(on){$('#f-mine').textContent=moneyC(usd,'USD');$('#f-mine-sub').textContent=accounts().some(([id,a])=>a.type!=='credito'&&curOf(id)==='USD')?'Lo que tenés en tus cuentas en dólares':'No tenés cuentas en dólares. Agregalas en Cuentas.'}
-   else{$('#f-mine').textContent=money(totalArs);$('#f-mine-sub').textContent=[usd?'Aparte, en dólares: '+moneyC(usd,'USD'):'',debt>0?'Deuda en tarjetas: '+money(debt):''].filter(Boolean).join(' · ')||'En tus cuentas en pesos, sin la caja fuerte'}}
+   const sp=$('#f-split');sp.hidden=on;if(!on){const va={};let vfree=0;Object.values(state.movs).forEach(m=>{if(m.kind!=='vault'||!state.vsecs[m.section])return;const v=(m.dir==='in'?1:-1)*(+m.amount||0);if(m.account&&state.accounts[m.account])va[m.account]=(va[m.account]||0)+v;else vfree+=v});
+     let ef=0,dg=0;accounts().forEach(([id,a])=>{if(a.type==='credito'||curOf(id)==='USD')return;const x=bal[id]-(va[id]||0);if(a.type==='efectivo')ef+=x;else dg+=x});dg-=vfree;
+     const pe=Math.max(0,ef),pd=Math.max(0,dg),t=pe+pd,pc=v=>t?Math.round(v/t*100):0;
+     sp.hidden=!t;sp.innerHTML=t?`<div class="ms-bar" role="img" aria-label="Efectivo ${pc(pe)} %, digital ${pc(pd)} %">${pe?`<i class="c" style="flex:${pe}"></i>`:''}${pd?`<i class="d" style="flex:${pd}"></i>`:''}</div><div class="ms-leg"><div><small><i style="background:#3F7D4E"></i>💵 Efectivo · ${pc(pe)} %</small><b>${money(ef)}</b></div><div><small>📱 Digital · ${pc(pd)} %<i style="background:#4A7BD0"></i></small><b>${money(dg)}</b></div></div>`:''}
+   if(on){}else{$('#f-mine').textContent=money(totalArs);$('#f-mine-sub').textContent=[usd?'Aparte, en dólares: '+moneyC(usd,'USD'):'',debt>0?'Deuda en tarjetas: '+money(debt):''].filter(Boolean).join(' · ')||'En tus cuentas en pesos, sin la caja fuerte'}}
   $('#f-vault').textContent=money(vaultTotal);$('#f-sumall').textContent=money(cash);
   $('#f-vault-sub').textContent=Object.keys(state.vsecs).length?Object.keys(state.vsecs).length+(Object.keys(state.vsecs).length===1?' sección':' secciones')+' · Ver detalle':'Plata de terceros · Ver detalle';
   if(finSub==='vault'){renderVault(vsec,vaultTotal);return}
