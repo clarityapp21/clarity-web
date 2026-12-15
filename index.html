@@ -5458,8 +5458,11 @@ function updatePill(){const p=$('#live-pill');const show=!!live&&!liveOpen;p.hid
 function liveStats(){let v=0,n=0;const bw=myBw();live.exercises.forEach(e=>{const ex=exById(e.exId);e.sets.forEach(s=>{if(!s.done)return;n++;if(s.type!=='w')v+=setVol(ex,numv(s.kg),numv(s.reps),bw)})});return{v,n}}
 const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
 function setSug(e,j,f,prev){const tgt=(String(e.target||'').match(/\d+/)||[''])[0];
+  const pv=p=>f==='kg'?fmtN(live&&live.soft?softKg(+p.kg):+p.kg):String(p[f]);
+  /* APK 112 (pedido de Franco): primero lo que hiciste la última vez en esta misma serie; no cambia por lo que cargues en las series de arriba */
+  const p=prev[j];if(p){if(+p[f])return pv(p);if(f==='kg')return''}
   for(let k=j-1;k>=0;k--){const x=e.sets[k];if(x.type==='w'&&e.sets[j].type!=='w')continue;if(String(x[f]||'').trim()!=='')return String(x[f]).replace('+','')}
-  const p=prev[j]||prev[prev.length-1];if(p&&+p[f])return f==='kg'?fmtN(live&&live.soft?softKg(+p.kg):+p.kg):String(p[f]);return f==='reps'?tgt:''}
+  const q=prev[prev.length-1];if(q&&+q[f])return pv(q);return f==='reps'?tgt:''}
 function refreshSug(card,ei){const e=live&&live.exercises[ei];if(!e)return;const prev=prevSets(e.exId),ex=exById(e.exId);
   card.querySelectorAll('.lv-row').forEach(r=>{const j=+r.dataset.si;r.querySelectorAll('input[data-f="kg"],input[data-f="reps"]').forEach(inp=>{const v=setSug(e,j,inp.dataset.f,prev);inp.placeholder=v||(inp.dataset.f==='kg'&&ex.type==='bw'?'+0':inp.dataset.f==='kg'&&ex.type==='bwa'?'−0':'0')})})}
 function liveCurIdx(){if(!live)return -1;return live.exercises.findIndex(e=>e.sets.some(s=>!s.done))}
