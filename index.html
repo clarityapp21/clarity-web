@@ -8807,10 +8807,49 @@ function nbData(){
     agenda:{doneIds,doCount:doL.length,planCount:planL.length,todayCount:pending.filter(([,t])=>t.due&&daysUntil(t.due)<=0).length,doList:tl(doL),planList:tl(planL)},
     paidDues:typeof upcomingDues==='function'?upcomingDues(true).filter(x=>x.paid).map(x=>x.key):[],
     supps:{day:today,taken:Object.assign({},(typeof dailyOf==='function'&&dailyOf(today).supps)||{}),ends:Object.fromEntries(Object.entries(state.supps||{}).filter(([,s])=>s.until).map(([id,s])=>[id,s.until]))},
+    train:nbTrain(),
     fast:(()=>{try{const af=activeFast(),f=fastSch(),o={active:!!af,sch:f?f.from+' a '+f.to:''};if(af){o.start=+af[1].start;o.goal=+af[1].goal||16}else o.goal=fastGoalFrom(Date.now());const fw=fastWindow();if(fw)o.close=fw.close;return o}catch(e){return null}})()};
 }
+/* ---------- widget de entrenamiento (APK 113) ---------- */
+function nbAgo(d){const n=-daysUntil(d);return n<=0?'hoy':n===1?'ayer':n<7?'hace '+n+' días':n<14?'hace 1 semana':'hace '+Math.floor(n/7)+' semanas'}
+/* Un ejercicio para el widget: cada serie con lo cargado o, si está vacía, con lo de la última vez en esa serie (como en la app). */
+function nbTrEx(e){const ex=exById(e.exId)||{},prev=prevSets(e.exId),m=state.exmeta[e.exId];
+  return{id:e.exId,name:ex.name||'Ejercicio',rest:+e.rest||0,target:String(e.target||''),type:ex.type||'w',unit:ex.unit||'',img:!!(m&&m.img),
+    sets:e.sets.map((x,j)=>{const kg=String(x.kg==null?'':x.kg).trim(),rp=String(x.reps==null?'':x.reps).trim();
+      return{t:x.type||'n',kg:kg!==''?kg.replace('+',''):(setSug(e,j,'kg',prev)||''),reps:rp!==''?rp:(setSug(e,j,'reps',prev)||''),done:!!x.done}})}}
+function nbRtExs(r){return(r.exercises||[]).filter(x=>x&&x.exId).map(x=>({exId:x.exId,rest:+x.rest||defRest(x.exId),note:'',target:x.reps||'',sets:Array.from({length:Math.max(1,+x.sets||3)},newSet)}))}
+function nbTrain(){try{if(typeof syncLive==='function')syncLive();
+  const routines=Object.entries(state.routines||{}).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0)).map(([id,r])=>{
+    const lw=Object.values(state.workouts).filter(w=>w.routineId===id).sort((p,q)=>p.date<q.date?1:-1)[0];
+    return{id,name:r.name||'Rutina',last:lw?nbAgo(lw.date):'',ex:nbRtExs(r).map(nbTrEx)}});
+  const lv=live?{id:live.id,rid:live.routineId||'',name:live.name||'Entrenamiento',start:+live.start||Date.now(),restEnd:restEnd>Date.now()?restEnd:0,restTotal:+restTotal||0,ex:live.exercises.map(nbTrEx)}:null;
+  return{routines,live:lv}}catch(e){return null}}
+/* Lo que se tildó en el widget pasa a la sesión en vivo de la app, como si se hubiera hecho adentro. */
+function nbTrainApply(ops){if(typeof syncLive==='function')syncLive();let n=0,rest=0,rt=0;
+  ops.sort((a,b)=>(+a.ts||0)-(+b.ts||0)).forEach(p=>{
+    if(p.op==='start'){if(live)return;const r=state.routines[p.rid];if(!r)return;
+      live={id:p.lid||uid(),name:r.name||'Entrenamiento',routineId:p.rid,start:+p.ts||Date.now(),exercises:nbRtExs(r),soft:false,src:'widget'};n++;return}
+    if(!live||(p.lid&&p.lid!==live.id))return;
+    let e=live.exercises[+p.ei];if(!e||(p.ex&&e.exId!==p.ex))e=live.exercises.find(x=>x.exId===p.ex);if(!e)return;
+    const x=e.sets[+p.si];if(!x)return;
+    if(p.op==='set'){x.kg=String(p.kg==null?'':p.kg);x.reps=String(p.reps==null?'':p.reps);x.done=true;n++;
+      if(+e.rest&&x.type!=='w'){rest=(+p.ts||Date.now())+e.rest*1000;rt=+e.rest}}
+    else if(p.op==='undo'){x.done=false;n++}});
+  if(!n)return 0;
+  if(rest>Date.now()){restEnd=rest;restTotal=rt}
+  liveSave();try{if(liveOpen)renderLive();else updatePill()}catch(e){}
+  return n}
+/* Fotos de los ejercicios para el fondo del widget (achicadas, una sola vez por foto). */
+function nbWimg(){if(!NB||typeof NB.setWidgetImage!=='function')return;let map={};try{map=JSON.parse(localStorage.getItem('clarity-wimg')||'{}')}catch(e){map={}}
+  const keep=()=>{try{localStorage.setItem('clarity-wimg',JSON.stringify(map))}catch(e){}};
+  const ids=new Set();Object.values(state.routines||{}).forEach(r=>(r.exercises||[]).forEach(x=>{if(x&&x.exId)ids.add(x.exId)}));if(live)live.exercises.forEach(e=>ids.add(e.exId));
+  ids.forEach(id=>{const m=state.exmeta[id],ref=(m&&m.img)||'';if((map[id]||'')===ref)return;
+    if(!ref){try{NB.setWidgetImage(id,'')}catch(e){}delete map[id];keep();return}
+    const u=imgSrc(ref);if(!u)return;
+    const im=new Image();im.onload=()=>{try{const k=Math.min(1,720/im.naturalWidth,360/im.naturalHeight),W=Math.max(1,Math.round(im.naturalWidth*k)),H=Math.max(1,Math.round(im.naturalHeight*k)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,0,0,W,H);
+      NB.setWidgetImage(id,cv.toDataURL('image/jpeg',.82).split(',')[1]);map[id]=ref;keep()}catch(e){}};im.src=u})}
 let nbTimer=null;
-function nbPush(){if(!NB||backend!=='local')return;clearTimeout(nbTimer);nbTimer=setTimeout(()=>{try{NB.setWidgetData(JSON.stringify(nbData()))}catch(e){}nbNotifPush()},300)}
+function nbPush(){if(!NB||backend!=='local')return;clearTimeout(nbTimer);nbTimer=setTimeout(()=>{try{NB.setWidgetData(JSON.stringify(nbData()))}catch(e){}try{nbWimg()}catch(e){}nbNotifPush()},300)}
 /* ---------- recordatorios con la app cerrada ---------- */
 const NB_MEALS=[['desayuno',10,'¿Ya desayunaste?','Anotalo en Comida así no se te pasa.'],['almuerzo',14,'Te falta cargar el almuerzo','Tocá para anotarlo en Comida.'],['merienda',18,'¿Merendaste?','Cargalo ahora que te acordás.'],['cena',21,'Antes de cerrar el día','Cargá la cena en Comida.']];
 const nbNP=()=>Object.assign({rev:true,exp:true,meals:true,tasks:true,dues:true,week:true,pantry:true,sched:true,habits:true,supps:true,dz:true,morn:true,prot:true,lead:30},prefs().notif||{});
@@ -8892,7 +8931,7 @@ function openNotifSettings(){const draw=()=>{const np=nbNP(),st=nbNotifStatus();
   draw();window.clarityNotifChanged=()=>{const h=root.querySelector('.sheet h2');if(h&&h.textContent==='Notificaciones')draw();nbNotifPush()}}
 function nbImport(){if(!NB||backend!=='local')return;let list=[];try{list=JSON.parse(NB.takePending()||'[]')}catch(e){list=[]}
   if(!list.length){nbPush();return}
-  let nG=0,nT=0,eatMov=null;
+  let nG=0,nT=0,eatMov=null;const trOps=[];
   list.forEach(p=>{try{
     if(p.type==='gasto'&&+p.amount>0&&!state.movs[p.id]){const acc=state.accounts[p.account]?p.account:defAcc();
       put('movs',p.id,{kind:'gasto',amount:+p.amount,cat:p.cat||'otros',group:null,account:acc,method:isCredit(acc)?'credito':defMethod(acc),cuotas:1,date:p.date||todayStr(),note:p.note||'',source:'widget',createdAt:p.ts||Date.now()});nG++;if(typeof budCheck==='function')budCheck(p.id,2600);
@@ -8900,10 +8939,12 @@ function nbImport(){if(!NB||backend!=='local')return;let list=[];try{list=JSON.p
     else if(p.type==='water'&&p.date){const cur=+dailyOf(p.date).water||0;setDaily(p.date,{water:Math.max(0,cur+(+p.n||1))});nT+=0}
     else if(p.type==='taskdone'&&state.tasks[p.id]&&!state.tasks[p.id].done){put('tasks',p.id,Object.assign({},state.tasks[p.id],{done:true,doneAt:p.ts||Date.now()}));nT++}
     else if(p.type==='task'&&p.title&&!state.tasks[p.id]){put('tasks',p.id,{title:String(p.title).slice(0,200),imp:+p.imp||3,urg:+p.urg||3,due:p.due||null,cat:'',note:'',done:false,createdAt:p.ts||Date.now()});nT++}
+    else if(p.type==='train')trOps.push(p);
     else if(p.type==='fast'&&+p.ts){const af=activeFast();
       if(p.op==='start'&&!af){put('fasts',uid(),{start:+p.ts,end:null,goal:fastGoalFrom(+p.ts)});setTimeout(()=>toast('Ayuno empezado desde el widget'),900)}
       else if(p.op==='stop'&&af){put('fasts',af[0],Object.assign({},af[1],{end:Math.max(+af[1].start+60000,+p.ts)}));setTimeout(()=>toast('Ayuno terminado desde el widget'),900)}}
   }catch(e){}});
+  if(trOps.length&&nbTrainApply(trOps))setTimeout(()=>toast('Entrenamiento actualizado desde el widget'),900);
   if(nG||nT)toast((nG?nG+(nG===1?' gasto':' gastos'):'')+(nG&&nT?' y ':'')+(nT?nT+(nT===1?' tarea':' tareas'):'')+' desde el widget');
   if(eatMov&&typeof nutri==='function'&&nutri())setTimeout(()=>offerMealFromMov(eatMov),600);
   nbPush()}
@@ -8911,6 +8952,7 @@ function nbOpen(what){try{what=String(what||'');
   const go=v=>{const b=document.querySelector('.tabbar button[data-view="'+v+'"]');if(b&&view!==v)b.click()};
   if(what==='review'){go('agenda');setTimeout(()=>openReview(),150)}
   else if(what==='morning'){go('agenda');setTimeout(()=>openMorning(),150)}
+  else if(what==='wtrain'||what==='wtrainfin'){nbImport();if(typeof syncLive==='function')syncLive();go('entreno');setTimeout(()=>{if(!live)return;openLive();if(what==='wtrainfin'){const pend=live.exercises.reduce((n,e)=>n+e.sets.filter(x=>!x.done).length,0),dn=live.exercises.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0);if(dn&&!pend)saveLive();else finishLive()}},250)}
   else if(what==='train'){go('entreno');setTimeout(()=>{if(live)openLive();else{const b=document.querySelector('[data-fq="train"]');if(b)b.click()}},150)}
   else if(what==='gps'){go('entreno');setTimeout(()=>{if(GPS_OK){gpsOpen=true;gpsRender()}},150)}
   else if(what.startsWith('meal:')){const sl=what.slice(5);go('comida');setTimeout(()=>{cmSlot=sl;if(!nutri())return;if(mealsOf(todayStr()).some(([,m])=>m.slot===sl)&&typeof openSlotDetail==='function'){cmDay=todayStr();openSlotDetail(sl)}else openAddSheet(sl)},200)}
@@ -8976,6 +9018,7 @@ if(NB){
   window.clarityNotifChanged=()=>nbNotifPush();
   window.clarityOpenNotif=openNotifSettings;
   const _save=saveLocal;saveLocal=function(){_save();nbPush()};
+  {const _ls=liveSave;liveSave=function(){_ls();nbPush()};const _cl=clearLive;clearLive=function(){_cl();nbPush()}}
   window.clarityNativeResume=()=>{nbImport()};
   window.clarityNativeOpen=w=>nbOpen(w);
   window.clarityNativeBack=()=>{if(root.innerHTML){if(!sheetLocked)sheetX();else{const c=root.querySelector('[data-close]');if(c)c.click()}return true}
