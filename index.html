@@ -179,7 +179,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-rad
 .fab{position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + 4px);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:18px;border:0;background:var(--hi);color:var(--hi-ink);box-shadow:var(--shadow),var(--glow);display:grid;place-items:center;z-index:20}
 .fab svg{width:24px;height:24px}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
-.tabbar-inner{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabbar-inner{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}.tabbar-inner{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .tabbar button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 10px;font-size:11.5px;font-weight:600;color:var(--muted)}
 .tabbar button svg{width:22px;height:22px}
 .tabbar button[aria-selected="true"]{color:var(--accent)}
@@ -1215,6 +1215,7 @@ span.set-type{flex:none}
 .tabbar button[data-view="agenda"]{--tc:var(--s-ag)}.tabbar button[data-view="finanzas"]{--tc:var(--s-fin)}.tabbar button[data-view="entreno"]{--tc:var(--s-fis)}.tabbar button[data-view="comida"]{--tc:var(--s-cm)}
 .tabbar button svg{color:color-mix(in srgb,var(--tc) 55%,var(--muted))}
 .tabbar button[aria-selected="true"]{color:var(--tc)}.tabbar button[aria-selected="true"] svg{color:var(--tc)}
+.lic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.lic-mod{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;border:1px solid var(--line);opacity:.55}.lic-mod.on{opacity:1;border-color:var(--accent)}.lic-mod span{font-size:20px}.lic-mod small{color:var(--muted);font-size:12px}.lic-codes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.lic-codes code{font-size:13px;padding:4px 8px;border-radius:8px;background:var(--surface-2,rgba(127,127,127,.12))}.lic-err{color:var(--danger,#c0392b)!important}body.one-mod main{padding-bottom:24px}.lic-dev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:14px;border-radius:14px;border:1.5px dashed var(--accent);margin:10px 0}.lic-dev span{grid-column:1;color:var(--muted);font-size:13px}.lic-dev b{grid-column:1;font-size:24px;letter-spacing:.12em;font-variant-numeric:tabular-nums}.lic-dev .btn{grid-column:2;grid-row:1/3}
 .tabbar button{position:relative;isolation:isolate}.tabbar button[aria-selected="true"]::after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--tc);box-shadow:0 0 8px color-mix(in srgb,var(--tc) 55%,transparent)}
 :root:not([data-sec="agenda"]) .fis-act.main,:root:not([data-sec="agenda"]) .qa-main{background:var(--sec);border-color:var(--sec);color:var(--s-ink);box-shadow:var(--shadow),0 0 18px color-mix(in srgb,var(--sec) 35%,transparent)}
 
@@ -2249,6 +2250,85 @@ input[type=time]{color:var(--ink);font:inherit;color-scheme:light}
 <script>
 (function(){
 const KEY='mivida-agenda-v1';
+/* ---------- plan: módulos activados con un código (venta por módulos) ---------- */
+const LICKEY='clarity-plan',MODS=[['agenda','Agenda',1,'📋'],['finanzas','Finanzas',2,'💳'],['entreno','Físico',4,'🏋️'],['comida','Comida',8,'🍽']];
+const LIC_B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',LIC_S='cl4r1ty|salta|2026|fr';
+function licHash(x){let h1=0x811c9dc5,h2=0x1b873593;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=Math.imul(h2^c,2246822507)>>>0;h2=(h2^(h2>>>13))>>>0}return(h1^(h2>>>2))>>>0}
+/* número de este teléfono para CLARITY (se crea una vez; si se borran los datos de la app, cambia) */
+function licDev(){let d='';try{d=localStorage.getItem('clarity-dev')||''}catch(e){}if(!/^[0-9A-Z]{8}$/.test(d)){const r=new Uint32Array(8);try{crypto.getRandomValues(r)}catch(e){for(let i=0;i<8;i++)r[i]=Math.floor(Math.random()*1e9)}d=[...r].map(x=>LIC_B32[x%32]).join('');try{localStorage.setItem('clarity-dev',d)}catch(e){}}return d}
+const licDevTxt=()=>{const d=licDev();return d.slice(0,4)+'-'+d.slice(4)};
+function licCheck(mask,serial){let v=licHash(LIC_S+'|'+mask+'|'+serial+'|'+licDev()),o='';for(let i=0;i<6;i++){o+=LIC_B32[v&31];v=Math.floor(v/32)}return o}
+/* El código: máscara (1) + duración (1: 0 para siempre, 1 = 1 mes, 2 = 3, 3 = 6, 4 = 12) + serie (4) + control (6), atado al número del teléfono. */
+const LIC_DUR=[0,30,90,180,365];
+function licParse(code){const c=String(code||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');if(c.length!==12)return null;
+  const mask=LIC_B32.indexOf(c[0]);if(mask<1||mask>15)return null;const serial=c.slice(1,6),dur=LIC_B32.indexOf(serial[0]);if(dur<0||dur>=LIC_DUR.length)return null;if(licCheck(mask,serial)!==c.slice(6))return null;
+  return{mask,serial,days:LIC_DUR[dur],code:c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8)}}
+/* hora "segura": nunca va para atrás aunque se atrase el reloj del teléfono */
+let licNowV=0,licNowAt=0;
+function licNow(){if(Date.now()-licNowAt<5000&&Date.now()>=licNowAt)return Math.max(licNowV,Date.now());licNowAt=Date.now();licNowV=licNowRaw();return licNowV}
+function licNowRaw(){let t=Date.now(),m=0;try{m=+localStorage.getItem('clarity-seen')||0}catch(e){}if(t<m)return m;if(t-m>60e3)try{localStorage.setItem('clarity-seen',String(t))}catch(e){}return t}
+function licRaw(){let p=null;try{p=JSON.parse(localStorage.getItem(LICKEY)||'null')}catch(e){p=null}return p}
+function licEnts(p){return(p&&Array.isArray(p.codes)?p.codes:[]).map(x=>typeof x==='string'?{c:x,at:0,until:0}:x).map(e=>{const q=e&&licParse(e.c);return q?{c:q.code,mask:q.mask,at:+e.at||0,until:+e.until||0}:null}).filter(Boolean)}
+let licCache;
+/* null = sin activar; mask 0 + expired = venció. Las instalaciones que ya tenían datos quedan con la app completa. */
+function licPlan(){if(licCache!==undefined){if(!licCache||!licCache.next||licNow()<licCache.next)return licCache}
+  const p=licRaw(),now=licNow();let out=null;
+  if(p&&p.legacy)out={mask:15,legacy:true,codes:[],ents:[]};
+  else if(p&&Array.isArray(p.codes)){const ents=licEnts(p);if(ents.length){const act=ents.filter(e=>!e.until||e.until>now),fut=act.filter(e=>e.until).map(e=>e.until);
+    out={mask:act.reduce((m,x)=>m|x.mask,0),codes:ents.map(e=>e.c),ents,next:fut.length?Math.min(...fut):0};out.expired=!out.mask}}
+  if(!out&&!(p&&Array.isArray(p.codes)&&p.codes.length)){let had=false;try{const raw=localStorage.getItem(KEY);had=!!raw&&raw.length>60}catch(e){}
+    if(had){out={mask:15,legacy:true,codes:[],ents:[]};try{localStorage.setItem(LICKEY,JSON.stringify({legacy:true,at:Date.now()}))}catch(e){}}}
+  licCache=out;return out}
+/* hasta cuándo tiene un módulo (0 = para siempre, null = no lo tiene) */
+function licUntil(bit){const p=licPlan();if(!p||!(p.mask&bit))return null;if(p.legacy)return 0;const now=licNow(),es=p.ents.filter(e=>(e.mask&bit)&&(!e.until||e.until>now));return es.some(e=>!e.until)?0:Math.max(...es.map(e=>e.until))}
+function modOn(v){if(!standalone())return true;const p=licPlan();if(!p)return false;const m=MODS.find(x=>x[0]===v);return !m||!!(p.mask&m[2])}
+function modList(){return MODS.filter(([k])=>modOn(k))}
+function planName(){const l=modList();return l.length===4?'CLARITY completa':l.length?l.map(x=>x[1]).join(' + '):'sin módulos activos'}
+const licDay=t=>new Date(t).toLocaleDateString('es-AR',{day:'numeric',month:'short'});
+function licAdd(code){const q=licParse(code);if(!q)return{err:'Ese código no funciona en este teléfono. Revisá que esté completo (12 letras y números) y que lo hayan hecho con el número '+licDevTxt()+'.'};
+  const p=licRaw(),ents=licEnts(p);if(ents.some(e=>e.c===q.code))return{err:'Ese código ya está cargado.'};
+  const now=licNow(),before=licPlan()?licPlan().mask:0;
+  /* si renueva antes de que venza, los días nuevos se suman al final de lo que ya tenía */
+  let start=now;ents.forEach(e=>{if((e.mask&q.mask)&&e.until>start)start=e.until});
+  const until=q.days?start+q.days*864e5:0;ents.push({c:q.code,mask:q.mask,at:now,until});
+  try{localStorage.setItem(LICKEY,JSON.stringify(Object.assign({},p&&p.legacy?{legacy:true}:{},{codes:ents.map(e=>({c:e.c,at:e.at,until:e.until})),at:now})))}catch(e){return{err:'No pude guardar el código en este teléfono.'}}
+  licCache=undefined;const m2=licPlan().mask;return{ok:true,until,added:MODS.filter(m=>(m2&m[2])&&!(before&m[2])).map(m=>m[1]),renewed:MODS.filter(m=>(q.mask&m[2])&&(before&m[2])).map(m=>m[1])}}
+function setViewQuiet(v){view=v;document.querySelectorAll('.tabbar button').forEach(x=>x.setAttribute('aria-selected',x.dataset.view===v));
+  ['agenda','finanzas','entreno','comida'].forEach(k=>{const el=$('#view-'+k);if(el)el.hidden=k!==v});
+  const f=$('#fab');if(f)f.setAttribute('aria-label',v==='finanzas'?'Nuevo gasto':v==='entreno'?'Registrar actividad':v==='comida'?'Registrar comida':'Nueva tarea')}
+let licWarned='';
+function applyPlan(){const l=modList(),tb=document.querySelector('.tabbar');
+  document.querySelectorAll('.tabbar button').forEach(x=>{x.hidden=!modOn(x.dataset.view)});
+  if(tb)tb.hidden=l.length<=1;document.body.classList.toggle('one-mod',l.length<=1);
+  const rv=$('#open-review'),ex=$('#open-exp');if(rv)rv.hidden=!modOn('agenda');if(ex)ex.hidden=!modOn('finanzas');
+  const f=$('#fab');if(f)f.hidden=!l.length;
+  ['agenda','finanzas','entreno','comida'].forEach(k=>{const el=$('#view-'+k);if(el&&!l.length)el.hidden=true});
+  if(l.length&&!modOn(view))setViewQuiet(l[0][0]);
+  /* aviso: le quedan 5 días o menos (una vez por día) */
+  if(!standalone())return;const p=licPlan();if(!p||!p.next||!p.mask)return;const left=Math.ceil((p.next-licNow())/864e5),k=todayStr();
+  if(left<=5&&licWarned!==k){let seen='';try{seen=localStorage.getItem('clarity-planwarn')||''}catch(e){}licWarned=k;if(seen!==k){try{localStorage.setItem('clarity-planwarn',k)}catch(e){}
+    const who=MODS.filter(m=>{const u=licUntil(m[2]);return u&&u===p.next}).map(m=>m[1]).join(', ');
+    setTimeout(()=>toast((left<=1?'Tu plan de '+who+' vence mañana':'Tu plan de '+who+' vence en '+left+' días')+'. Renovalo desde Perfil → Tu plan.'),1500)}}}
+function licSheetBody(gate){const p=licPlan(),exp=!!(p&&p.expired);
+  const rows=MODS.map(([k,n,b,ic])=>{const u=licUntil(b),on=u!==null;return`<div class="lic-mod${on?' on':''}"><span>${ic}</span><b>${n}</b><small>${on?(u?'Hasta el '+licDay(u):'Activado'):'No incluido'}</small></div>`}).join('');
+  const devBox=`<div class="lic-dev"><span>Número de este teléfono</span><b id="lic-dev">${licDevTxt()}</b><button class="btn" type="button" id="lic-devcp">Copiar</button></div>`;
+  return (gate?(exp?'<p class="welcome-lead">Tu plan venció. Tus datos siguen guardados: para volver a usar CLARITY, mandale este número a quien te la vendió junto con el pago y escribí el código nuevo.</p>':'<p class="welcome-lead">Para activar CLARITY, mandale este número a quien te la vendió. Con él te arma un código que funciona solo en este teléfono.</p>')+devBox:
+      (p&&p.legacy?'<p class="status" style="margin:0">Tenés CLARITY completa.</p>':`<p class="status" style="margin:0">Tu plan: <b>${esc(planName())}</b>.</p>`))+
+    (gate?'':`<div class="lic-grid">${rows}</div>`)+(gate||(p&&p.legacy)?'':`<p class="status" style="margin:0">Para renovar o sumar un módulo, mandá este número junto con el pago:</p>`+devBox)+
+    (p&&p.legacy&&!gate?'':`<div class="field"><label for="lic-code">${gate?'Tu código':'Código nuevo'}</label><input type="text" id="lic-code" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase;letter-spacing:.08em"></div><p class="status lic-err" id="lic-err" hidden></p>`)+
+    (p&&p.codes&&p.codes.length&&!gate?`<span class="lbl">Códigos cargados</span><div class="lic-codes">${p.codes.map(c=>`<code>${esc(c)}</code>`).join('')}</div>`:'')+
+    (p&&p.legacy&&!gate?'':`<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="lic-go">Activar</button></div></div>`)}
+function licBind(gate){const sh=root.querySelector('.sheet');const cp=sh.querySelector('#lic-devcp');if(cp)cp.addEventListener('click',()=>{const t=licDevTxt(),ok=()=>{cp.textContent='Copiado';setTimeout(()=>cp.textContent='Copiar',1500)};
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>toast('Tu número: '+t));return}}catch(e){}toast('Tu número: '+t)});
+  const go=sh.querySelector('#lic-go'),inp=sh.querySelector('#lic-code');if(!go)return;
+  const run=()=>{const r=licAdd(inp.value),er=sh.querySelector('#lic-err');if(r.err){er.hidden=false;er.textContent=r.err;return}
+    closeSheet();applyPlan();render();const hasta=r.until?' hasta el '+licDay(r.until):'';
+    toast(r.added.length?'Listo: se activó '+r.added.join(', ')+hasta+'.':r.renewed.length?'Renovado: '+r.renewed.join(', ')+hasta+'.':'Código cargado.');if(gate)setTimeout(()=>{onboardShown=false;maybeOnboard()},400)};
+  go.addEventListener('click',run);inp.addEventListener('keydown',e=>{if(e.key==='Enter')run()});setTimeout(()=>{try{inp.focus()}catch(e){}},60)}
+function showLicGate(){const p=licPlan();openSheet(`<div class="sheet-head"><h2>${p&&p.expired?'Tu plan venció':'Activá CLARITY'}</h2></div>`+licSheetBody(true),true);licBind(true)}
+function openLicPlan(back){openSheet(`<div class="sheet-head">${back?'<button class="iconbtn" type="button" id="lic-back" aria-label="Volver">‹</button>':''}<h2>Tu plan</h2>${closeBtn}</div>`+licSheetBody(false));
+  const sh=root.querySelector('.sheet');if(back){sheetBack=back;sh.querySelector('#lic-back').addEventListener('click',()=>{sheetBack=null;back()})}licBind(false)}
+
 const COLS=['tasks','notes','journal','meta','accounts','movs','fixed','vsecs','goals','debts','workouts','acts','routines','exlib','body','cycle','cyclelog','fgoals','exmeta','daily','injuries','photos','meals','foods','mplan','fasts','recipes','cfoods','supps','dayrate'];
 const QUADS={
   do:{name:'Hacer ya',sub:'Importante y urgente'},
@@ -2340,6 +2420,7 @@ function openTheme(){
 $('#open-theme').addEventListener('click',openTheme);
 
 async function init(){
+  try{licPlan()}catch(e){}
   applyTheme();
   render();
   if(window.claude&&typeof window.claude.use==='function'){
@@ -2369,7 +2450,7 @@ function weekSummary(back){const {from,to}=weekRange(back),pv=weekRange((back||0
   const kd=Array.from({length:7},(_,i)=>shiftDay(from,i)).filter(d=>d<=todayStr()).map(d=>sumM(mealsOf(d)).kcal).filter(v=>v>0);const kcalAvg=kd.length?Math.round(kd.reduce((a,b)=>a+b,0)/kd.length):0;
   const rd=Object.entries(state.dayrate||{}).filter(([k])=>inW(k,from,to)).map(([k,v])=>drScore(v,k)).filter(Boolean);const rateAvg=rd.length?rd.reduce((a,b)=>a+b,0)/rd.length:0;
   const diff=spentPrev?Math.round((spent-spentPrev)/spentPrev*100):null;
-  const parts=[tasks+(tasks===1?' tarea hecha':' tareas hechas'),'gastaste '+money(spent)+(diff==null?'':' ('+(diff>0?'+':'')+diff+' % vs. la anterior)'),trains+(trains===1?' entreno':' entrenos'),kcalAvg?'promedio '+fmtN(kcalAvg,0)+' kcal':'',rateAvg?'días '+fmtN(rateAvg,1)+'/5':''].filter(Boolean);
+  const parts=[tasks+(tasks===1?' tarea hecha':' tareas hechas'),'gastaste '+money(spent)+(diff==null?'':' ('+(diff>0?'+':'')+diff+' % vs. la anterior)'),trains+(trains===1?' entreno':' entrenos'),kcalAvg?'promedio '+fmtN(kcalAvg,0)+' kcal':'',rateAvg?'días '+fmtN(rateAvg,1)+'/5':''].filter((x,i)=>x&&modOn(['agenda','finanzas','entreno','comida','agenda'][i]));
   return{from,to,tasks,spent,spentPrev,diff,trains,trainMin,kcalAvg,kcalDays:kd.length,rateAvg,rateDays:rd.length,text:parts.join(' · ').replace(/^./,c=>c.toUpperCase())+'.'}}
 /* ---------- imagen de la semana para compartir (sin plata) ---------- */
 function wiData(back){const {from,to}=weekRange(back),inW=d=>d&&d>=from&&d<=to;
@@ -2387,12 +2468,12 @@ function weekImage(back){const k=wiData(back),W=1080,H=1350,P=72,F='"Inter","Seg
   const f=parseYmd(k.from),t=parseYmd(k.to),lbl=f.toLocaleDateString('es-AR',{day:'numeric',month:'short'})+' al '+t.toLocaleDateString('es-AR',{day:'numeric',month:'short'});
   x.fillStyle='#E9C9A6';x.font='600 28px '+F;x.letterSpacing='8px';x.fillText('CLARITY · MI SEMANA',P,P+40);x.letterSpacing='0px';
   const pf=profile();x.fillStyle='#FFFFFF';x.font='700 64px '+F;x.fillText(pf&&pf.name?pf.name:'Mi semana',P,P+130);x.fillStyle='#CDBBAA';x.font='400 34px '+F;x.fillText(lbl,P,P+182);
-  const tiles=[['🏋️',k.n,k.n===1?'entrenamiento':'entrenamientos',k.min?fmtDur(k.min)+' en movimiento':''],['💪',fmtN(k.vol,0)+' kg','levantados',k.pr?k.pr+(k.pr===1?' récord nuevo':' récords nuevos'):''],['⏳',k.fok+'/'+k.fs,'ayunos cumplidos',''],['✅',k.tasks,k.tasks===1?'tarea hecha':'tareas hechas',k.steps?fmtN(k.steps,0)+' pasos':'']];
+  const tiles=[['🏋️',k.n,k.n===1?'entrenamiento':'entrenamientos',k.min?fmtDur(k.min)+' en movimiento':''],['💪',fmtN(k.vol,0)+' kg','levantados',k.pr?k.pr+(k.pr===1?' récord nuevo':' récords nuevos'):''],['⏳',k.fok+'/'+k.fs,'ayunos cumplidos',''],['✅',k.tasks,k.tasks===1?'tarea hecha':'tareas hechas',k.steps?fmtN(k.steps,0)+' pasos':'']].filter((t,i)=>modOn(['entreno','entreno','comida','agenda'][i]));
   const tw=(W-2*P-24)/2,th=250;tiles.forEach(([ic,v,l,sub],i)=>{const X=P+(i%2)*(tw+24),Y=300+Math.floor(i/2)*(th+24);x.fillStyle='rgba(255,255,255,.08)';rr(X,Y,tw,th,32);x.fill();
     x.fillStyle='#FFFFFF';x.font='54px '+F;x.fillText(ic,X+34,Y+82);x.fillStyle='#FFFFFF';x.font='700 62px '+F;x.fillText(String(v),X+34,Y+162);x.fillStyle='#E9C9A6';x.font='500 30px '+F;x.fillText(l,X+34,Y+204);if(sub){x.fillStyle='#A89888';x.font='400 25px '+F;x.fillText(sub,X+34,Y+236)}});
-  let y=300+2*(th+24)+40;x.fillStyle='rgba(255,255,255,.08)';rr(P,y,W-2*P,300,32);x.fill();x.fillStyle='#FFFFFF';x.font='700 36px '+F;x.fillText('🎴 Figuritas nuevas',P+34,y+66);
+  let y=300+2*(th+24)+40;if(modOn('entreno')){x.fillStyle='rgba(255,255,255,.08)';rr(P,y,W-2*P,300,32);x.fill();x.fillStyle='#FFFFFF';x.font='700 36px '+F;x.fillText('🎴 Figuritas nuevas',P+34,y+66);
   const em=k.lg.concat(k.ac);if(em.length){x.fillStyle='#FFFFFF';x.font='64px '+F;em.slice(0,12).forEach((e,i)=>x.fillText(e,P+34+(i%6)*140,y+160+Math.floor(i/6)*96));if(em.length>12){x.fillStyle='#E9C9A6';x.font='500 28px '+F;x.fillText('y '+(em.length-12)+' más',P+34,y+282)}}
-  else{x.fillStyle='#A89888';x.font='400 32px '+F;x.fillText('Esta semana no hubo figuritas nuevas.',P+34,y+150)}
+  else{x.fillStyle='#A89888';x.font='400 32px '+F;x.fillText('Esta semana no hubo figuritas nuevas.',P+34,y+150)}}
   x.fillStyle='#8E7F72';x.font='400 26px '+F;x.textAlign='center';x.fillText('Hecho con CLARITY',W/2,H-56);x.textAlign='left';
   imgSheet(cv,'CLARITY-semana-'+k.from+'.png','Tu semana',()=>openWeekSummary(back))}
 /* hoja genérica para ver, guardar o compartir una imagen */
@@ -2413,9 +2494,9 @@ function openWeekSummary(back){if(back!=null)wkBack=back;const w=weekSummary(wkB
     `<div class="month-nav sm ws-nav"><button class="iconbtn" type="button" id="ws-prev" aria-label="Semana anterior">‹</button><strong>${esc(lbl)}</strong><button class="iconbtn" type="button" id="ws-next" aria-label="Semana siguiente"${wkBack<=0?' disabled':''}>›</button></div>`+
     `<div class="ws-grid">`+
       k('calendar',1,'Tareas hechas',w.tasks,'')+
-      k('wallet',4,'Gastos',money(w.spent),w.diff==null?'Sin datos de la semana anterior':(w.diff>0?'▲ '+w.diff:'▼ '+(-w.diff))+' % vs. la anterior ('+money(w.spentPrev)+')')+
-      k('dumbbell',3,'Entrenamientos',w.trains,w.trainMin?fmtN(w.trainMin,0)+' min en total':'')+
-      k('fork',6,'Calorías por día',w.kcalAvg?fmtN(w.kcalAvg,0)+' kcal':'—',w.kcalDays?'Promedio de '+w.kcalDays+(w.kcalDays===1?' día cargado':' días cargados'):'Sin comidas cargadas')+
+      (!modOn('finanzas')?'':k('wallet',4,'Gastos',money(w.spent),w.diff==null?'Sin datos de la semana anterior':(w.diff>0?'▲ '+w.diff:'▼ '+(-w.diff))+' % vs. la anterior ('+money(w.spentPrev)+')'))+
+      (!modOn('entreno')?'':k('dumbbell',3,'Entrenamientos',w.trains,w.trainMin?fmtN(w.trainMin,0)+' min en total':''))+
+      (!modOn('comida')?'':k('fork',6,'Calorías por día',w.kcalAvg?fmtN(w.kcalAvg,0)+' kcal':'—',w.kcalDays?'Promedio de '+w.kcalDays+(w.kcalDays===1?' día cargado':' días cargados'):'Sin comidas cargadas'))+
       `<div class="ws-kpi">${chip('star',2,'sm')}<div><span>Tus días</span><b>${w.rateAvg?fmtN(w.rateAvg,1)+' / 5':'—'}</b>${w.rateDays?`<small>${dc?DR_CAT[dc][0]+' · ':''}${w.rateDays} ${w.rateDays===1?'día calificado':'días calificados'}</small>`:'<small>Calificá tus días en el Diario</small>'}</div></div>`+
     `</div><p class="status" style="margin:0">${esc(w.text)}</p>`+
     (()=>{const it=rvItems();if(!it.length)return'';const cnt=k=>Object.values(state.tasks).filter(t=>t.area===k&&t.createdAt&&ymd(new Date(t.createdAt))>=w.from&&ymd(new Date(t.createdAt))<=w.to).length;
@@ -2512,8 +2593,9 @@ function searchAll(qs){const q=normS(qs).trim();if(q.length<2)return[];const hit
   Object.entries(state.acts).forEach(([id,a])=>{const sp=SPORTS[a.sport]||{};if(hit(sp.name,a.note,a.rival,a.rivalTeam,a.place))out.push({g:'Físico · Actividades',ic:sp.icon||'run',c:sp.color||3,t:(sp.name||'Actividad')+(a.rival||a.rivalTeam?' vs. '+(a.rival||a.rivalTeam):''),s:longDate(a.date),d:a.date,go:()=>{goView('entreno');openActivity(id)}})});
   Object.entries(state.meals).forEach(([id,m])=>{if(hit(m.name,m.note))out.push({g:'Comida',ic:'fork',c:6,t:m.name||'Comida',s:longDate(m.date)+(m.slot?' · '+m.slot:'')+(m.kcal?' · '+Math.round(m.kcal)+' kcal':''),d:m.date,go:()=>{goView('comida');openMeal(id)}})});
   Object.entries(state.recipes||{}).forEach(([id,x])=>{if(hit(x.name))out.push({g:'Comida · Recetas',ic:'fork',c:6,t:x.name,s:'Receta',go:()=>{goView('comida');if(typeof openMealLib==='function')openMealLib()}})});
-  return out.sort((a,b)=>a.g===b.g?((b.d||'')>(a.d||'')?1:(b.d||'')<(a.d||'')?-1:0):0)}
-function goView(v){const b=document.querySelector('.tabbar button[data-view="'+v+'"]');if(b&&view!==v)b.click()}
+  const gm={Agenda:'agenda',Finanzas:'finanzas','Físico':'entreno',Comida:'comida'};
+  return out.filter(x=>modOn(gm[x.g.split(' · ')[0]]||'agenda')).sort((a,b)=>a.g===b.g?((b.d||'')>(a.d||'')?1:(b.d||'')<(a.d||'')?-1:0):0)}
+function goView(v){if(!modOn(v)){const m=MODS.find(x=>x[0]===v);toast((m?m[1]:'Eso')+' no está en tu plan. Podés sumarlo desde tu perfil → Tu plan.');return}const b=document.querySelector('.tabbar button[data-view="'+v+'"]');if(b&&view!==v)b.click()}
 let srchQ='';
 function openSearch(){openSheet(`<div class="sheet-head"><h2>Buscar</h2>${closeBtn}</div><div class="field"><input type="search" id="gs-q" placeholder="Tareas, gastos, deudas, comidas, notas…" value="${esc(srchQ)}" autocomplete="off" enterkeyhint="search"></div><div id="gs-res" class="gs-res"></div>`);
   const sh=root.querySelector('.sheet');const inp=sh.querySelector('#gs-q');let res=[];
@@ -2550,7 +2632,7 @@ function sortTasks(a,b){const sa=(+a[1].imp||1)+effUrg(a[1]),sb=(+b[1].imp||1)+e
   const da=(a[1].due||'9999')+(a[1].time||'99:99'),dbb=(b[1].due||'9999')+(b[1].time||'99:99');if(da!==dbb)return da<dbb?-1:1;return (a[1].createdAt||0)-(b[1].createdAt||0)}
 
 function render(){try{migrateWkKcal()}catch(e){}
-  applyTheme();
+  applyTheme();try{applyPlan()}catch(e){}
   {const t=longDate(todayStr());$('#today-label').textContent=t.charAt(0).toUpperCase()+t.slice(1)}
   const entries=Object.entries(state.tasks);
   const pending=entries.filter(([,t])=>!t.done);
@@ -2934,10 +3016,10 @@ const mnAt=()=>prefs().mornAt||'08:00';
 function mnData(d){const out={d,tasks:[],sch:[],dues:[],fast:'',train:''};
   out.tasks=Object.entries(state.tasks).filter(([,t])=>!t.done&&t.due&&t.due<=d).sort(sortTasks);
   try{out.sch=schItems().filter(([,it])=>it.date===d).sort((a,b)=>(a[1].time||'')<(b[1].time||'')?-1:1)}catch(e){}
-  try{out.dues=upcomingDues(false).filter(x=>x.date===d)}catch(e){}
-  const af=activeFast();if(af){const f=af[1],end=new Date(+f.start+(+f.goal||16)*3600000);if(ymd(end)===d)out.fast='Tu ayuno termina a las '+dzHm(end)}
-  if(!out.fast&&fastSch()){const f=fastSch();out.fast='Comés de '+f.from+' a '+f.to}
-  const ss=sessions().filter(x=>x.date<d);if(ss.length){const n=Math.round((parseYmd(d)-parseYmd(ss[0].date))/864e5);out.train=n<=1?'Entrenaste ayer':'Último entreno: hace '+n+' días'}
+  if(modOn('finanzas'))try{out.dues=upcomingDues(false).filter(x=>x.date===d)}catch(e){}
+  if(modOn('comida')){const af=activeFast();if(af){const f=af[1],end=new Date(+f.start+(+f.goal||16)*3600000);if(ymd(end)===d)out.fast='Tu ayuno termina a las '+dzHm(end)}
+  if(!out.fast&&fastSch()){const f=fastSch();out.fast='Comés de '+f.from+' a '+f.to}}
+  if(modOn('entreno')){const ss=sessions().filter(x=>x.date<d);if(ss.length){const n=Math.round((parseYmd(d)-parseYmd(ss[0].date))/864e5);out.train=n<=1?'Entrenaste ayer':'Último entreno: hace '+n+' días'}}
   return out}
 function mnBody(m){const p=[];if(m.tasks.length)p.push(m.tasks.length+(m.tasks.length===1?' pendiente':' pendientes')+' ('+m.tasks.slice(0,2).map(([,t])=>t.title).join(', ')+(m.tasks.length>2?'…':'')+')');
   m.sch.slice(0,2).forEach(([,it])=>p.push((it.time?it.time+' ':'')+it.title));m.dues.slice(0,2).forEach(x=>p.push('vence '+x.name));if(m.fast)p.push(m.fast.replace(/^Tu a/,'a').replace(/^Comés/,'comés'));if(m.train&&p.length<4)p.push(m.train.replace(/^./,c=>c.toLowerCase()));
@@ -3133,13 +3215,14 @@ function openProfile(first){
     '<div class="row2"><div class="field"><label for="p-bday">Tu cumpleaños</label><input type="date" id="p-bday"></div>'+
     '<div class="field"><label for="p-sex">Sexo</label><select id="p-sex"><option value="">Prefiero no decir</option><option value="f">Femenino</option><option value="m">Masculino</option></select></div></div>'+
     '<p class="status" style="margin:0">El sexo se usa para calcular tu gasto de calorías y, si sos mujer, para ofrecerte el calendario menstrual en Físico. Queda privado en tu app.</p>'+
-    '<div class="field"><span class="lbl">Revisión de las 20 h · ¿sobre qué te pregunto cada noche?</span>'+rvEdHtml()+'</div>'+
+    (modOn('agenda')?'<div class="field"><span class="lbl">Revisión de las 20 h · ¿sobre qué te pregunto cada noche?</span>'+rvEdHtml()+'</div>':'')+
     '<div class="field"><label for="p-asst">Nombre de tu asistente</label><input type="text" id="p-asst" maxlength="24" placeholder="Clara"></div>'+
     '<div class="switch-row"><span>Letra grande<small>Agranda textos y botones en toda la app.</small></span><button class="switch" type="button" role="switch" id="p-big" aria-checked="'+(!!prefs().big)+'" aria-label="Letra grande"></button></div>'+
     '<div class="switch-row"><span>Versículo del día<small>Muestra un versículo bíblico en la pantalla principal.</small></span><button class="switch" type="button" role="switch" id="p-verses" aria-checked="'+(!!prefs().verses)+'" aria-label="Mostrar versículo del día"></button></div>'+
     (!first&&window.ClarityNative&&typeof window.ClarityNative.lockState==='function'&&window.ClarityNative.lockState()!=='na'?'<div class="switch-row"><span>Bloquear con huella o cara<small>Al abrir CLARITY, y si estuvo más de un minuto en segundo plano.</small></span><button class="switch" type="button" role="switch" id="p-lock" aria-checked="'+(window.ClarityNative.lockState()==='on')+'"></button></div>':'')+
     (!first&&window.ClarityNative&&typeof window.ClarityNative.setNotifications==='function'?'<button class="tool-card" type="button" id="p-notif"><span class="tool-txt"><span class="t">🔔 Notificaciones</span><span class="s">Recordatorios de la agenda, gastos, comidas y tareas con horario, aunque la app esté cerrada.</span></span></button>':'')+
     (!first&&standalone()?'<button class="tool-card" type="button" data-aiset="1"><span class="tool-txt"><span class="t">✨ Inteligencia artificial</span><span class="s">'+(aiKey()?'Activada con Gemini. Ver consultas o cambiar la clave.':'Activá tu asistente, la foto de la comida y la carga rápida con una clave gratis de Gemini.')+'</span></span></button>':'')+
+    (first||!standalone()?'':'<button class="tool-card" type="button" id="p-plan"><span class="tool-txt"><span class="t">🔑 Tu plan</span><span class="s">'+esc(planName())+(modList().length<4?' · Sumá módulos con un código.':'')+'</span></span></button>')+
     (first?'':'<button class="tool-card" type="button" id="p-people"><span class="tool-txt"><span class="t">👥 Personas</span><span class="s">Las personas de Finanzas y de Físico, y cuáles son la misma.</span></span></button>')+
     (first?'':'<button class="tool-card" type="button" id="p-backup"><span class="tool-txt"><span class="t">💾 Copias de seguridad</span><span class="s">Guardá todo en un archivo o recuperalo, y pasá tus datos de un teléfono a otro.</span></span></button>')+
     '<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="p-save">'+(first?'Empezar':'Guardar')+'</button></div></div>',first);
@@ -3149,6 +3232,7 @@ function openProfile(first){
   const rvl=(rvList()||[]).slice();rvEdBind(sh,rvl);
   {const bg=sh.querySelector('#p-big');bg.addEventListener('click',()=>{const on=bg.getAttribute('aria-checked')!=='true';bg.setAttribute('aria-checked',on);setPrefs({big:on})})}
   {const pb=sh.querySelector('#p-backup');if(pb)pb.addEventListener('click',openBackup)}
+  {const pl=sh.querySelector('#p-plan');if(pl)pl.addEventListener('click',()=>openLicPlan(()=>openProfile(false)))}
   {const pp=sh.querySelector('#p-people');if(pp)pp.addEventListener('click',()=>openPeople(()=>openProfile(false)))}
   {const pn=sh.querySelector('#p-notif');if(pn)pn.addEventListener('click',()=>{if(typeof window.clarityOpenNotif==='function')window.clarityOpenNotif()})}
   {const lk=sh.querySelector('#p-lock');if(lk)lk.addEventListener('click',()=>{const on=lk.getAttribute('aria-checked')!=='true';try{window.ClarityNative.setLock(on)}catch(e){}lk.setAttribute('aria-checked',on);toast(on?'Listo: CLARITY se va a bloquear al abrirla':'Bloqueo desactivado')})}
@@ -3163,7 +3247,7 @@ function openProfile(first){
 }
 $('#edit-profile').addEventListener('click',()=>openProfile(false));
 let onboardShown=false;
-function maybeOnboard(){if(onboardShown||profile()||!loaded.has('meta')||root.innerHTML)return;onboardShown=true;openProfile(true)}
+function maybeOnboard(){if(standalone()&&!(licPlan()&&licPlan().mask)){if(!root.innerHTML||(licPlan()&&licPlan().expired&&!root.querySelector('#lic-code')&&!sheetLocked)){showLicGate()}return}if(onboardShown||profile()||!loaded.has('meta')||root.innerHTML)return;onboardShown=true;openProfile(true)}
 
 /* preguntas al asistente */
 let sampleFn=null,aiProvider='';
@@ -8580,7 +8664,7 @@ function suppInApp(){if(window.ClarityNative||!loaded.has('supps'))return;const 
   const cr=due.find(x=>isCr(x[1]));setTimeout(()=>toast('💊 Te falta marcar '+due.map(x=>x[1].name).join(', ')+'. Hacelo en Comida.'+(cr?' '+crMsg(cr[0],cr[1]):'')),2600)}
 function fastInApp(){if(window.ClarityNative||!loaded.has('fasts'))return;const f=fastSch();if(f&&f.rem===false)return;const fw=fastWindow();if(!fw||fw.close-Date.now()>30*60000)return;const k='w'+fw.from;let seen='';try{seen=localStorage.getItem('clarity-fwin')||''}catch(e){}if(seen===k)return;try{localStorage.setItem('clarity-fwin',k)}catch(e){}
   const c=new Date(fw.close);setTimeout(()=>toast('🍽 Tu ventana para comer cierra a las '+pad(c.getHours())+':'+pad(c.getMinutes())+'. Después arranca el ayuno de '+fw.g+' h.'),3800)}
-function inAppReminder(){suppInApp();fastInApp();dzInApp();if(!nutri()||nutri().remind===false||!loaded.has('meals'))return;const h=new Date().getHours(),t=todayStr();const due=REM.filter(r=>h>=r[0]&&!mealsOf(t).some(([,m])=>m.slot===r[1])).pop();if(!due)return;
+function inAppReminder(){if(!modOn('comida'))return;suppInApp();fastInApp();dzInApp();if(!nutri()||nutri().remind===false||!loaded.has('meals'))return;const h=new Date().getHours(),t=todayStr();const due=REM.filter(r=>h>=r[0]&&!mealsOf(t).some(([,m])=>m.slot===r[1])).pop();if(!due)return;
   let seen='';try{seen=localStorage.getItem('clarity-rem')||''}catch(e){}const k=t+due[1];if(seen===k)return;try{localStorage.setItem('clarity-rem',k)}catch(e){}setTimeout(()=>toast('🍽 '+due[2]),1200)}
 
 /* ---------- eventos ---------- */
@@ -9038,13 +9122,16 @@ function nbNotifCfg(){const np=nbNP(),rules=[],once=[];
   if(np.pantry&&typeof pan==='function'&&typeof panLimit==='function'){const now=Date.now();Object.entries(pan().items||{}).forEach(([id,it])=>{if(!it||it.done)return;const l=panLimit(it);if(!l)return;
     [[1,'Mañana: '],[0,'Hoy: ']].forEach(([b,pre])=>{const d=parseYmd(l.date);d.setDate(d.getDate()-b);d.setHours(10,0,0,0);const at=d.getTime();if(!(at>now&&at<now+60*864e5))return;
       once.push({id:'pan-'+id+'-'+b,at,title:pre+((it.emoji||(typeof panEmoji==='function'?panEmoji(it.name):''))+' ')+it.name,body:l.why==='exp'?(b?'Vence mañana: tenelo en cuenta para hoy o mañana.':'Vence hoy. Después ya no conviene usarlo.'):l.why==='open'?(b?'Lo abriste hace unos días: mañana ya no es recomendable.':'Hoy es el último día recomendable desde que lo abriste.'):l.why==='freezer'?(b?'Mañana se cumple el tiempo recomendado en el freezer.':'Hoy se cumple el tiempo recomendado en el freezer.'):(b?'Mañana conviene usarlo.':'Hoy es el último día recomendable.'),open:'comida',cond:''})})})}
-  return{rules,once}}
+  const nm=id=>/^(rev|week|task-|sch-|morn-)/.test(id)?'agenda':/^(exp|due-)/.test(id)?'finanzas':/^(hab-|rest)/.test(id)?'entreno':/^(meal-|sup-|fsch-|prot-|dzbed-|fastwin-|fast-|pan-)/.test(id)?'comida':'';
+  const keep=x=>{const m=nm(x.id);return !m||modOn(m)};
+  return{rules:rules.filter(keep),once:once.filter(keep)}}
 let nbNotifSig='',nbRestSeen=0;
 setInterval(()=>{if(typeof restEnd!=='undefined'&&restEnd!==nbRestSeen){nbRestSeen=restEnd;nbNotifPush()}},1000);
 function nbNotifPush(){if(!NB||typeof NB.setNotifications!=='function')return;try{const c=JSON.stringify(nbNotifCfg());if(c!==nbNotifSig){nbNotifSig=c;NB.setNotifications(c)}}catch(e){}}
 function nbNotifStatus(){try{return NB.notifStatus()}catch(e){return'on'}}
 function openNotifSettings(){const draw=()=>{const np=nbNP(),st=nbNotifStatus();let bat=true;try{bat=NB.batteryOk()}catch(e){}
-    const sw=(k,t,sub)=>`<div class="switch-row"><span>${t}<small>${sub}</small></span><button class="switch" type="button" role="switch" data-nk="${k}" aria-checked="${!!np[k]}"></button></div>`;
+    const NKM={rev:'agenda',morn:'agenda',tasks:'agenda',sched:'agenda',week:'agenda',exp:'finanzas',dues:'finanzas',meals:'comida',prot:'comida',dz:'comida',supps:'comida',pantry:'comida',habits:'entreno'};
+    const sw=(k,t,sub)=>NKM[k]&&!modOn(NKM[k])?'':`<div class="switch-row"><span>${t}<small>${sub}</small></span><button class="switch" type="button" role="switch" data-nk="${k}" aria-checked="${!!np[k]}"></button></div>`;
     const hasN=typeof nutri==='function'&&nutri();
     openSheet(`<div class="sheet-head"><h2>Notificaciones</h2>${closeBtn}</div>`+
       (st==='on'?`<div class="nf-state ok">🔔 Activadas. Te llegan aunque CLARITY esté cerrada y sin internet.</div>`:`<div class="nf-state">🔕 ${st==='ask'?'Todavía no le diste permiso a CLARITY para avisarte.':'Están bloqueadas para CLARITY en los ajustes del teléfono.'}<button class="btn btn-primary" type="button" id="nf-perm">${st==='ask'?'Activar notificaciones':'Abrir ajustes'}</button></div>`)+
