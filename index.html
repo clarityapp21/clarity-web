@@ -193,7 +193,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-rad
 .sheet-head h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:.2em;text-transform:uppercase}
 .field{display:flex;flex-direction:column;gap:6px}
 .field>label,.field>.lbl{font-size:13px;font-weight:600;color:var(--muted)}
-input[type=text],input[type=date],input[type=month],input[type=time],input[type=search],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px}
+input[type=text],input[type="password"],input[type=date],input[type=month],input[type=time],input[type=search],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .score{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .score button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 0;font-family:var(--font-mono);font-size:15px}
@@ -812,7 +812,7 @@ em.late,.pn-tile-b .late{color:var(--q-do);background:color-mix(in srgb,var(--q-
 .plan-name{font-weight:700;font-size:15px;text-align:left;line-height:1.3}.plan-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px;align-items:center}
 .ing-list{list-style:none;margin:0;padding:0}.ing-list li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}.ing-ed{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:6px 4px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:8px}.ing-ed:hover{background:var(--surface-2)}.ing-ed>span{min-width:0;overflow-wrap:anywhere}.ing-ed b{white-space:nowrap;font-weight:600}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5}
-.shop-list{list-style:none;margin:0;padding:0}.shop-row{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.shop-row label{display:flex;gap:8px;align-items:center;min-width:0}.shop-row label span{overflow:hidden;text-overflow:ellipsis}.shop-row.done label span{text-decoration:line-through;opacity:.55}.shop-row input[type=text]{padding:6px 8px;font-size:13px}
+.shop-list{list-style:none;margin:0;padding:0}.shop-row{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.shop-row label{display:flex;gap:8px;align-items:center;min-width:0}.shop-row label span{overflow:hidden;text-overflow:ellipsis}.shop-row.done label span{text-decoration:line-through;opacity:.55}.shop-row input[type=text],.shop-row input[type="password"]{padding:6px 8px;font-size:13px}
 .setup-card{gap:12px}
 .diary-split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:stretch}@media (max-width:760px){.diary-split{grid-template-columns:1fr}}.diary-split .diary:first-child textarea{flex:1}
 .dr-head{display:flex;justify-content:space-between;align-items:center}.dr-head>div{display:flex;flex-direction:column;gap:4px}
@@ -1215,6 +1215,18 @@ span.set-type{flex:none}
 .tabbar button[data-view="agenda"]{--tc:var(--s-ag)}.tabbar button[data-view="finanzas"]{--tc:var(--s-fin)}.tabbar button[data-view="entreno"]{--tc:var(--s-fis)}.tabbar button[data-view="comida"]{--tc:var(--s-cm)}
 .tabbar button svg{color:color-mix(in srgb,var(--tc) 55%,var(--muted))}
 .tabbar button[aria-selected="true"]{color:var(--tc)}.tabbar button[aria-selected="true"] svg{color:var(--tc)}
+.tr-sheet{gap:16px}.tr-top{display:flex;justify-content:space-between;align-items:center}.tr-dots{display:flex;gap:6px}.tr-dots i{width:26px;height:4px;border-radius:2px;background:var(--line)}.tr-dots i.on{background:var(--hi)}.tr-h{margin:0;font-size:25px;line-height:1.15;letter-spacing:0;text-transform:none}.tr-p{margin:0;color:var(--muted);line-height:1.5}.tr-tip{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.tr-i{width:17px;height:17px;vertical-align:-3px;color:var(--ink)}
+.tr-ol{list-style:none;counter-reset:t;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}.tr-ol li{counter-increment:t;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;line-height:1.45}.tr-ol li::before{content:counter(t);width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}.tr-ol .btn{display:flex;justify-content:center;min-height:46px;margin-top:8px;text-decoration:none;color:var(--ink)}.tr-ol .field{margin-top:8px}.tr-act{display:flex;gap:10px}.tr-act .btn{justify-content:center;min-height:48px}.tr-act .btn-primary{flex:1}
+.dm-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px 12px;margin:4px 0 14px;font-size:14px}.dm-pr{grid-column:1/-1;display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.dm-pr i{display:block;height:4px;border-radius:2px;background:var(--q-deleg)}
+.dm-more{margin-top:18px}.dm-more .btn{justify-content:center;min-height:48px}.dm-more ul,.dm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}.dm-more li,.dm-list li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start}.dm-more svg,.dm-list svg{width:20px;height:20px;color:var(--muted);margin-top:1px}.dm-list svg{color:var(--q-deleg)}.dm-more small,.dm-list small{display:block;color:var(--muted);font-size:13.5px;line-height:1.4}.dm-list b,.dm-more li b{font-weight:600}
+.dm-list li.r{grid-template-columns:minmax(0,1fr) auto;padding-bottom:12px;border-bottom:1px solid var(--line)}.dm-wide{width:100%;justify-content:center;min-height:48px}
+.dm-price{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dm-price span{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13.5px;color:var(--muted)}.dm-price b{display:block;font-size:21px;color:var(--ink);margin-top:2px}.dm-price b small{font-size:12.5px;font-weight:400;color:var(--muted)}
+.dm-wel{display:flex;flex-direction:column;gap:14px}.dm-wel h2{margin:0;font-size:26px;text-align:center}.dm-wel .welcome-lead{text-align:center;margin:0}.dm-lam{width:56px;height:56px;margin:4px auto 0;fill:none;stroke:var(--ink);stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}.dm-priv{margin:0;text-align:center;color:var(--muted);font-size:13px}
+.dm-train p{margin:0}.dm-train ol{list-style:none;margin:0;padding:0}.dm-train li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.dm-train li span{color:var(--muted)}.dm-train .btn{justify-content:center;min-height:48px}
+body.demo #p-notif,body.demo #p-people,body.demo #wk-rt,body.demo #open-review,body.demo #open-exp,body.demo #open-search,body.demo #fis-sports-btn,body.demo #pane-crono,body.demo #pane-diario,body.demo #pane-notas,body.demo #pane-asst,body.demo #morning-banner,body.demo #review-banner,body.demo #ag-idle,body.demo #sync-status,body.demo #view-finanzas .month-nav,body.demo #fin-vault,body.demo #fin-setup,
+body.demo #fin-main>:not(.money-top):not(.actions-row):not(.fin-split),body.demo .money-top>:not(.mine),body.demo .mine .mini-switch,body.demo #f-mine-edit,body.demo #f-split,body.demo #fin-main .actions-row>:not([data-qa="gasto"]):not([data-qa="ingreso"]),
+body.demo #fis-main>:not(.dm-train),body.demo #cm-main>:not(.cm-kcal-card):not(.cm-reg),body.demo #cm-fold,body.demo #fin-pace,body.demo #f-cats,body.demo #f-mine-sub,body.demo .movs-block .block-head .btn,body.demo #view-comida .cm-links{display:none!important}
+body.demo .money-top{grid-template-columns:1fr}body.demo #fin-main .actions-row{grid-template-columns:1fr 1fr}
 .lic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.lic-mod{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;border:1px solid var(--line);opacity:.55}.lic-mod.on{opacity:1;border-color:var(--accent)}.lic-mod span{font-size:20px}.lic-mod small{color:var(--muted);font-size:12px}.lic-codes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.lic-codes code{font-size:13px;padding:4px 8px;border-radius:8px;background:var(--surface-2,rgba(127,127,127,.12))}.lic-err{color:var(--danger,#c0392b)!important}body.one-mod main{padding-bottom:24px}.lic-dev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:14px;border-radius:14px;border:1.5px dashed var(--accent);margin:10px 0}.lic-dev span{grid-column:1;color:var(--muted);font-size:13px}.lic-dev b{grid-column:1;font-size:24px;letter-spacing:.12em;font-variant-numeric:tabular-nums}.lic-dev .btn{grid-column:2;grid-row:1/3}
 .tabbar button{position:relative;isolation:isolate}.tabbar button[aria-selected="true"]::after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--tc);box-shadow:0 0 8px color-mix(in srgb,var(--tc) 55%,transparent)}
 :root:not([data-sec="agenda"]) .fis-act.main,:root:not([data-sec="agenda"]) .qa-main{background:var(--sec);border-color:var(--sec);color:var(--s-ink);box-shadow:var(--shadow),0 0 18px color-mix(in srgb,var(--sec) 35%,transparent)}
@@ -2274,6 +2286,7 @@ let licCache;
 function licPlan(){if(licCache!==undefined){if(!licCache||!licCache.next||licNow()<licCache.next)return licCache}
   const p=licRaw(),now=licNow();let out=null;
   if(p&&p.legacy)out={mask:15,legacy:true,codes:[],ents:[]};
+  else if(p&&p.demo&&!(Array.isArray(p.codes)&&p.codes.length))out={mask:15,demo:true,codes:[],ents:[]};
   else if(p&&Array.isArray(p.codes)){const ents=licEnts(p);if(ents.length){const act=ents.filter(e=>!e.until||e.until>now),fut=act.filter(e=>e.until).map(e=>e.until);
     out={mask:act.reduce((m,x)=>m|x.mask,0),codes:ents.map(e=>e.c),ents,next:fut.length?Math.min(...fut):0};out.expired=!out.mask}}
   if(!out&&!(p&&Array.isArray(p.codes)&&p.codes.length)){let had=false;try{const raw=localStorage.getItem(KEY);had=!!raw&&raw.length>60}catch(e){}
@@ -2283,7 +2296,7 @@ function licPlan(){if(licCache!==undefined){if(!licCache||!licCache.next||licNow
 function licUntil(bit){const p=licPlan();if(!p||!(p.mask&bit))return null;if(p.legacy)return 0;const now=licNow(),es=p.ents.filter(e=>(e.mask&bit)&&(!e.until||e.until>now));return es.some(e=>!e.until)?0:Math.max(...es.map(e=>e.until))}
 function modOn(v){if(!standalone())return true;const p=licPlan();if(!p)return false;const m=MODS.find(x=>x[0]===v);return !m||!!(p.mask&m[2])}
 function modList(){return MODS.filter(([k])=>modOn(k))}
-function planName(){const l=modList();return l.length===4?'CLARITY completa':l.length?l.map(x=>x[1]).join(' + '):'sin módulos activos'}
+function planName(){if(demoOn())return 'demo gratis';const l=modList();return l.length===4?'CLARITY completa':l.length?l.map(x=>x[1]).join(' + '):'sin módulos activos'}
 const licDay=t=>new Date(t).toLocaleDateString('es-AR',{day:'numeric',month:'short'});
 function licAdd(code){const q=licParse(code);if(!q)return{err:'Ese código no funciona en este teléfono. Revisá que esté completo (12 letras y números) y que lo hayan hecho con el número '+licDevTxt()+'.'};
   const p=licRaw(),ents=licEnts(p);if(ents.some(e=>e.c===q.code))return{err:'Ese código ya está cargado.'};
@@ -2310,11 +2323,11 @@ function applyPlan(){const l=modList(),tb=document.querySelector('.tabbar');
     const who=MODS.filter(m=>{const u=licUntil(m[2]);return u&&u===p.next}).map(m=>m[1]).join(', ');
     setTimeout(()=>toast((left<=1?'Tu plan de '+who+' vence mañana':'Tu plan de '+who+' vence en '+left+' días')+'. Renovalo desde Perfil → Tu plan.'),1500)}}}
 function licSheetBody(gate){const p=licPlan(),exp=!!(p&&p.expired);
-  const rows=MODS.map(([k,n,b,ic])=>{const u=licUntil(b),on=u!==null;return`<div class="lic-mod${on?' on':''}"><span>${ic}</span><b>${n}</b><small>${on?(u?'Hasta el '+licDay(u):'Activado'):'No incluido'}</small></div>`}).join('');
+  const dm=!!(p&&p.demo);const rows=MODS.map(([k,n,b,ic])=>{const u=dm?null:licUntil(b),on=u!==null;return`<div class="lic-mod${on?' on':''}"><span>${ic}</span><b>${n}</b><small>${on?(u?'Hasta el '+licDay(u):'Activado'):dm?'Demo':'No incluido'}</small></div>`}).join('');
   const devBox=`<div class="lic-dev"><span>Número de este teléfono</span><b id="lic-dev">${licDevTxt()}</b><button class="btn" type="button" id="lic-devcp">Copiar</button></div>`;
   return (gate?(exp?'<p class="welcome-lead">Tu plan venció. Tus datos siguen guardados: para volver a usar CLARITY, mandale este número a quien te la vendió junto con el pago y escribí el código nuevo.</p>':'<p class="welcome-lead">Para activar CLARITY, mandale este número a quien te la vendió. Con él te arma un código que funciona solo en este teléfono.</p>')+devBox:
       (p&&p.legacy?'<p class="status" style="margin:0">Tenés CLARITY completa.</p>':`<p class="status" style="margin:0">Tu plan: <b>${esc(planName())}</b>.</p>`))+
-    (gate?'':`<div class="lic-grid">${rows}</div>`)+(gate||(p&&p.legacy)?'':`<p class="status" style="margin:0">Para renovar o sumar un módulo, mandá este número junto con el pago:</p>`+devBox)+
+    (gate?'':`<div class="lic-grid">${rows}</div>`)+(gate||(p&&p.legacy)?'':`<p class="status" style="margin:0">${dm?'Para activar tu plan, mandá este número junto con el pago:':'Para renovar o sumar un módulo, mandá este número junto con el pago:'}</p>`+devBox)+
     (p&&p.legacy&&!gate?'':`<div class="field"><label for="lic-code">${gate?'Tu código':'Código nuevo'}</label><input type="text" id="lic-code" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase;letter-spacing:.08em"></div><p class="status lic-err" id="lic-err" hidden></p>`)+
     (p&&p.codes&&p.codes.length&&!gate?`<span class="lbl">Códigos cargados</span><div class="lic-codes">${p.codes.map(c=>`<code>${esc(c)}</code>`).join('')}</div>`:'')+
     (p&&p.legacy&&!gate?'':`<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="lic-go">Activar</button></div></div>`)}
@@ -2322,10 +2335,53 @@ function licBind(gate){const sh=root.querySelector('.sheet');const cp=sh.querySe
     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>toast('Tu número: '+t));return}}catch(e){}toast('Tu número: '+t)});
   const go=sh.querySelector('#lic-go'),inp=sh.querySelector('#lic-code');if(!go)return;
   const run=()=>{const r=licAdd(inp.value),er=sh.querySelector('#lic-err');if(r.err){er.hidden=false;er.textContent=r.err;return}
-    closeSheet();applyPlan();render();const hasta=r.until?' hasta el '+licDay(r.until):'';
+    closeSheet();applyPlan();render();if(typeof nbPush==='function')nbPush();const hasta=r.until?' hasta el '+licDay(r.until):'';
     toast(r.added.length?'Listo: se activó '+r.added.join(', ')+hasta+'.':r.renewed.length?'Renovado: '+r.renewed.join(', ')+hasta+'.':'Código cargado.');if(gate)setTimeout(()=>{onboardShown=false;maybeOnboard()},400)};
   go.addEventListener('click',run);inp.addEventListener('keydown',e=>{if(e.key==='Enter')run()});setTimeout(()=>{try{inp.focus()}catch(e){}},60)}
-function showLicGate(){const p=licPlan();openSheet(`<div class="sheet-head"><h2>${p&&p.expired?'Tu plan venció':'Activá CLARITY'}</h2></div>`+licSheetBody(true),true);licBind(true)}
+/* ---------- demo gratis: una función por módulo, con tope por cantidad ---------- */
+const DMKEY='clarity-demo',PLANS_URL='https://appclarity.com.ar/#planes';
+const DM={agenda:{col:'tasks',k:'t',max:5,one:'tarea',many:'tareas',more:[['Cronograma del día','Lo que tenés que hacer, con horario y aviso.'],['Resumen de la mañana','Lo de hoy, apenas te levantás.'],['Revisión de las 20 h','Unas preguntas rápidas y cerrás el día.'],['Diario e informe semanal','Le ponés nota a tu día y ves tu semana.']]},
+  finanzas:{col:'movs',k:'m',max:10,one:'movimiento',many:'movimientos',more:[['Tarjetas y cuotas','Cuánto vas a pagar en cada resumen.'],['A este ritmo','Cómo terminás el mes si seguís así.'],['Préstamos y gastos compartidos','Quién te debe y cuánto pone cada uno.'],['Todas tus cuentas','Banco, billetera, efectivo y dólares.']]},
+  entreno:{col:'workouts',k:'w',max:1,one:'entrenamiento',many:'entrenamientos',more:[['Tus propias rutinas','Armalas a tu gusto y mirá tu progreso.'],['Recorridos con GPS','Caminatas, trote y bici, con imagen para compartir.'],['Partidos','Pádel, fútbol y truco, con estadísticas.'],['Peso, sueño y pasos','Tu evolución, día por día.']]},
+  comida:{col:'meals',k:'f',max:1,one:'día',many:'día',more:[['Todos los días','Tu semana de calorías y macros.'],['Ayuno y horario para comer','Con avisos para no pasarte.'],['Heladera y recetas','Qué tenés, qué vence y qué cocinar.'],['Suplementos y remedios','Un recordatorio en cada toma.']]}};
+/* en Android, los avisos y los widgets son de los planes: se nombran entre lo que falta */
+if(window.ClarityNative){DM.agenda.more.push(['Avisos y widgets','Te recuerda todo aunque la app esté cerrada.']);DM.finanzas.more.push(['Widget de gastos','Los cargás desde la pantalla de inicio.']);DM.entreno.more.push(['Widget de entrenamiento','Cargá tus series sin abrir la app.'])}
+function demoOn(){const p=licPlan();return standalone()&&!!(p&&p.demo)}
+function dmGet(){try{return JSON.parse(localStorage.getItem(DMKEY)||'null')||{}}catch(e){return{}}}
+function dmUsed(v){const u=dmGet();return v==='comida'?(u.f?1:0):+u[DM[v].k]||0}
+/* ¿ya llegó al tope? (Comida: el primer día en que carga algo queda libre entero) */
+function dmFull(v){if(!demoOn())return false;const u=dmGet();return v==='comida'?!!u.f&&u.f!==todayStr():(+u[DM[v].k]||0)>=DM[v].max}
+function dmBlock(v){if(!dmFull(v))return false;openDemoLimit(v);return true}
+/* última barrera: ningún dato nuevo de más, entre por donde entre */
+function dmPut(col,id,data){if(!demoOn()||(state[col]||{})[id])return true;const v=Object.keys(DM).find(k=>DM[k].col===col);if(!v)return true;
+  if(dmFull(v)||(v==='comida'&&data&&data.date&&data.date!==todayStr())){setTimeout(()=>openDemoLimit(v),0);return false}
+  const u=dmGet();if(v==='comida')u.f=todayStr();else u[DM[v].k]=(+u[DM[v].k]||0)+1;try{localStorage.setItem(DMKEY,JSON.stringify(u))}catch(e){}return true}
+function startDemo(){try{localStorage.setItem(LICKEY,JSON.stringify({demo:true,at:Date.now()}))}catch(e){toast('No pude guardar en este teléfono.');return}
+  licCache=undefined;closeSheet();
+  if(!Object.keys(state.accounts||{}).length)put('accounts','demo-acc',{name:'Mi plata',type:'billetera',initial:0,order:0,createdAt:Date.now()});
+  if(!Object.keys(state.routines||{}).length)put('routines','demo-rt',{name:'Rutina de prueba',createdAt:Date.now(),exercises:[{exId:'sentadilla',sets:3,reps:'10'},{exId:'press_banca',sets:3,reps:'10'},{exId:'curl_manc',sets:3,reps:'12'}]});
+  if(!prefs().sports)setPrefs({sports:['caminata']});
+  render();if(!tourSeen())openTour(0)}
+const DM_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>';
+function dmTxt(v){const d=DM[v],n=dmUsed(v);if(v==='comida')return n?(dmFull(v)?'Ya usaste tu día de prueba':'Hoy es tu día de prueba'):'1 día para probar';return n>=d.max?(d.max===1?'Ya hiciste tu entrenamiento de prueba':'Usaste tus '+d.max+' '+d.many):n+' de '+d.max+' '+(d.max===1?d.one:d.many)}
+function goPlans(){try{window.open(PLANS_URL,'_blank','noopener')}catch(e){location.href=PLANS_URL}}
+function demoPaint(){const on=demoOn();document.body.classList.toggle('demo',on);if(!on){document.querySelectorAll('.dm-bar,.dm-more,.dm-train').forEach(x=>x.remove());return}
+  Object.keys(DM).forEach(v=>{const V=$('#view-'+v);if(!V)return;const d=DM[v];let b=V.querySelector('.dm-bar');
+    if(!b){b=document.createElement('div');b.className='dm-bar';V.querySelector('.fin-head').after(b)}
+    const pc=Math.min(100,dmUsed(v)/d.max*100),h=`<span><b>Demo gratis</b> · ${dmTxt(v)}</span><button class="link-btn" type="button" data-dmplans>Ver planes</button><i class="dm-pr"><i style="width:${pc}%"></i></i>`;if(b.innerHTML!==h)b.innerHTML=h;
+    if(!V.querySelector('.dm-more')){const m=document.createElement('section');m.className='fin-block dm-more';m.innerHTML=`<h3>En la versión completa</h3><ul>${d.more.map(([t,x])=>`<li>${DM_LOCK}<span><b>${t}</b><small>${x}</small></span></li>`).join('')}</ul><button class="btn btn-primary" type="button" data-dmplans>Armá tu plan</button>`;V.appendChild(m)}});
+  /* Físico: una rutina lista para probar */
+  const M=$('#fis-main');if(M){let c=M.querySelector('.dm-train');if(!c){c=document.createElement('section');c.className='fin-block dm-train';M.prepend(c)}
+    const wid=Object.keys(state.workouts||{})[0],h=wid?`<h3>Tu entrenamiento</h3><p>Lo terminaste. Mirá tus músculos trabajados, tus kilos y las figuritas que ganaste.</p><button class="btn btn-primary" type="button" data-dmsum="${esc(wid)}">Ver mi resumen</button>`:
+      `<h3>Rutina de prueba</h3><ol><li><b>Sentadilla</b><span>3 series de 10</span></li><li><b>Press de banca</b><span>3 series de 10</span></li><li><b>Curl con mancuernas</b><span>3 series de 12</span></li></ol><button class="btn btn-primary" type="button" data-dmgo>${live?'Seguir entrenando':'Empezar a entrenar'}</button>`;if(c.innerHTML!==h)c.innerHTML=h}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dmplans],[data-dmgo],[data-dmsum]');if(!t)return;
+  if(t.dataset.dmsum)wkSlides(t.dataset.dmsum);else if(t.hasAttribute('data-dmgo')){live?openLive():startLive('demo-rt')}else goPlans()});
+function openDemoLimit(v){const d=DM[v],T={agenda:['Usaste tus 5 tareas','Ya viste cómo se ordenan solas por prioridad.'],finanzas:['Usaste tus 10 movimientos','Ya viste a dónde se va tu plata.'],entreno:['Hiciste tu entrenamiento de prueba','Ya viste cómo se registra y qué te muestra al final.'],comida:['Terminó tu día de prueba','Ya viste cuánto comés y qué te falta.']}[v];
+  openSheet(`<div class="sheet-head"><h2>${T[0]}</h2>${closeBtn}</div><p class="welcome-lead">${T[1]} Con un plan seguís sin límite, y todo lo que cargaste queda guardado.</p><ul class="dm-list">${d.more.map(([t,x])=>`<li>${CHECK}<span><b>${t}</b><small>${x}</small></span></li>`).join('')}</ul><div class="dm-price"><span>${MODS.find(m=>m[0]===v)[1]} solo<b>$6.000<small> por mes</small></b></span><span>CLARITY completa<b>$15.000<small> por mes</small></b></span></div><button class="btn btn-primary dm-wide" type="button" data-dmplans>Armá tu plan</button><button class="btn btn-ghost dm-wide" type="button" id="dm-code">Ya tengo un código</button>`);
+  root.querySelector('#dm-code').addEventListener('click',()=>openLicPlan())}
+function showWelcome(){openSheet(`<div class="dm-wel"><svg class="dm-lam" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 16.5L10 3.2l5.800 13.300"/></svg><h2>Probá CLARITY gratis</h2><p class="welcome-lead">Usá una parte de cada módulo, sin registrarte y sin tarjeta.</p><ul class="dm-list">${[['Agenda','5 tareas'],['Finanzas','10 movimientos'],['Físico','1 entrenamiento'],['Comida','1 día completo']].map(([a,b])=>`<li class="r"><b>${a}</b><small>${b}</small></li>`).join('')}</ul><button class="btn btn-primary dm-wide" type="button" id="dm-start">Empezar la demo</button><button class="btn btn-ghost dm-wide" type="button" id="dm-code">Ya tengo un código</button><p class="dm-priv">Lo que cargues queda guardado solo en tu teléfono.</p></div>`,true);
+  root.querySelector('#dm-start').addEventListener('click',startDemo);root.querySelector('#dm-code').addEventListener('click',()=>showLicGate(true))}
+function showLicGate(code){const p=licPlan();if(!p&&code!==true){showWelcome();return}openSheet(`<div class="sheet-head"><h2>${p&&p.expired?'Tu plan venció':'Activá CLARITY'}</h2></div>`+licSheetBody(true)+(p?'':'<button class="btn btn-ghost dm-wide" type="button" id="dm-back">Volver</button>'),true);licBind(true);const bk=root.querySelector('#dm-back');if(bk)bk.addEventListener('click',showWelcome)}
 function openLicPlan(back){openSheet(`<div class="sheet-head">${back?'<button class="iconbtn" type="button" id="lic-back" aria-label="Volver">‹</button>':''}<h2>Tu plan</h2>${closeBtn}</div>`+licSheetBody(false));
   const sh=root.querySelector('.sheet');if(back){sheetBack=back;sh.querySelector('#lic-back').addEventListener('click',()=>{sheetBack=null;back()})}licBind(false)}
 
@@ -2369,7 +2425,7 @@ function loadLocal(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSO
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function enqueue(key,fn){const p=(queues[key]||Promise.resolve()).then(fn).catch(e=>{
   toast(e&&e.code==='quota_exceeded'?'Se llenó el espacio de la app: borrá notas o tareas viejas.':'No se pudo guardar el cambio. Revisá tu conexión y volvé a intentar.')});queues[key]=p;return p}
-function put(col,id,data){state[col]=Object.assign({},state[col],{[id]:data});render();
+function put(col,id,data){if(!dmPut(col,id,data))return;state[col]=Object.assign({},state[col],{[id]:data});render();
   if(backend==='db')enqueue(col+'/'+id,()=>db.doc(col+'/'+id).set(data));else saveLocal()}
 function remove(col,id){const o=Object.assign({},state[col]);delete o[id];state[col]=o;render();
   if(backend==='db')enqueue(col+'/'+id,()=>db.doc(col+'/'+id).delete());else saveLocal()}
@@ -2632,7 +2688,7 @@ function sortTasks(a,b){const sa=(+a[1].imp||1)+effUrg(a[1]),sb=(+b[1].imp||1)+e
   const da=(a[1].due||'9999')+(a[1].time||'99:99'),dbb=(b[1].due||'9999')+(b[1].time||'99:99');if(da!==dbb)return da<dbb?-1:1;return (a[1].createdAt||0)-(b[1].createdAt||0)}
 
 function render(){try{migrateWkKcal()}catch(e){}
-  applyTheme();try{applyPlan()}catch(e){}
+  applyTheme();try{applyPlan()}catch(e){}try{demoPaint()}catch(e){}
   {const t=longDate(todayStr());$('#today-label').textContent=t.charAt(0).toUpperCase()+t.slice(1)}
   const entries=Object.entries(state.tasks);
   const pending=entries.filter(([,t])=>!t.done);
@@ -2760,7 +2816,7 @@ $('#cr-prev').addEventListener('click',()=>{crDay=shiftDay(crDay||crDefDay(),-1)
 $('#cr-next').addEventListener('click',()=>{crDay=shiftDay(crDay||crDefDay(),1);renderCrono()});
 $('#cr-label').addEventListener('click',()=>{crDay=crDefDay();renderCrono()});
 /* avisos dentro de la app (web e iPhone; en Android llegan como notificación aunque esté cerrada) */
-function crInApp(){if(window.ClarityNative)return;const now=Date.now();let seen={};try{seen=JSON.parse(localStorage.getItem('clarity-crseen')||'{}')}catch(e){}let ch=false;
+function crInApp(){if(demoOn())return;if(window.ClarityNative)return;const now=Date.now();let seen={};try{seen=JSON.parse(localStorage.getItem('clarity-crseen')||'{}')}catch(e){}let ch=false;
   schItems().forEach(([id,it])=>{if(!it.time||!it.date)return;const at=schAt(it);(it.rem||[]).forEach(m=>{const t=at-m*60000,k=id+'-'+m+'-'+at;if(now>=t&&now<t+15*60000&&!seen[k]){seen[k]=now;ch=true;
     toast('⏰ En '+remTxt(m)+': '+it.title+(it.place?' · '+it.place:''));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}})});
   if(ch){Object.keys(seen).forEach(k=>{if(now-seen[k]>3*864e5)delete seen[k]});try{localStorage.setItem('clarity-crseen',JSON.stringify(seen))}catch(e){}}}
@@ -2927,7 +2983,7 @@ function bindTaskFields(scope,p,t){
   return()=>({title:s('#'+p+'-title').value.trim(),note:s('#'+p+'-note').value.trim(),imp:gi(),urg:gu(),due:s('#'+p+'-due').value||(s('#'+p+'-time').value?todayStr():null),time:s('#'+p+'-time').value||null,cat:s('#'+p+'-cat').value||''});
 }
 
-function openTask(id){
+function openTask(id){if(!id&&dmBlock('agenda'))return;
   const t=id?state.tasks[id]:{};if(id&&!t)return;
   openSheet('<div class="sheet-head"><h2>'+(id?'Editar tarea':'Nueva tarea')+'</h2>'+closeBtn+'</div>'+taskFieldsHtml('t')+
     '<div class="actions">'+(id?'<button class="btn btn-danger" type="button" id="t-del">Eliminar</button>':'')+
@@ -3215,7 +3271,7 @@ function openProfile(first){
     '<div class="row2"><div class="field"><label for="p-bday">Tu cumpleaños</label><input type="date" id="p-bday"></div>'+
     '<div class="field"><label for="p-sex">Sexo</label><select id="p-sex"><option value="">Prefiero no decir</option><option value="f">Femenino</option><option value="m">Masculino</option></select></div></div>'+
     '<p class="status" style="margin:0">El sexo se usa para calcular tu gasto de calorías y, si sos mujer, para ofrecerte el calendario menstrual en Físico. Queda privado en tu app.</p>'+
-    (modOn('agenda')?'<div class="field"><span class="lbl">Revisión de las 20 h · ¿sobre qué te pregunto cada noche?</span>'+rvEdHtml()+'</div>':'')+
+    (modOn('agenda')&&!demoOn()?'<div class="field"><span class="lbl">Revisión de las 20 h · ¿sobre qué te pregunto cada noche?</span>'+rvEdHtml()+'</div>':'')+
     '<div class="field"><label for="p-asst">Nombre de tu asistente</label><input type="text" id="p-asst" maxlength="24" placeholder="Clara"></div>'+
     '<div class="switch-row"><span>Letra grande<small>Agranda textos y botones en toda la app.</small></span><button class="switch" type="button" role="switch" id="p-big" aria-checked="'+(!!prefs().big)+'" aria-label="Letra grande"></button></div>'+
     '<div class="switch-row"><span>Versículo del día<small>Muestra un versículo bíblico en la pantalla principal.</small></span><button class="switch" type="button" role="switch" id="p-verses" aria-checked="'+(!!prefs().verses)+'" aria-label="Mostrar versículo del día"></button></div>'+
@@ -3223,6 +3279,7 @@ function openProfile(first){
     (!first&&window.ClarityNative&&typeof window.ClarityNative.setNotifications==='function'?'<button class="tool-card" type="button" id="p-notif"><span class="tool-txt"><span class="t">🔔 Notificaciones</span><span class="s">Recordatorios de la agenda, gastos, comidas y tareas con horario, aunque la app esté cerrada.</span></span></button>':'')+
     (!first&&standalone()?'<button class="tool-card" type="button" data-aiset="1"><span class="tool-txt"><span class="t">✨ Inteligencia artificial</span><span class="s">'+(aiKey()?'Activada con Gemini. Ver consultas o cambiar la clave.':'Activá tu asistente, la foto de la comida y la carga rápida con una clave gratis de Gemini.')+'</span></span></button>':'')+
     (first||!standalone()?'':'<button class="tool-card" type="button" id="p-plan"><span class="tool-txt"><span class="t">🔑 Tu plan</span><span class="s">'+esc(planName())+(modList().length<4?' · Sumá módulos con un código.':'')+'</span></span></button>')+
+    (first?'':'<button class="tool-card" type="button" data-tour="0"><span class="tool-txt"><span class="t">🎨 Personalizá CLARITY</span><span class="s">Tutorial de 3 pasos: tu nombre, tu estilo y la inteligencia artificial.</span></span></button>')+
     (first?'':'<button class="tool-card" type="button" id="p-people"><span class="tool-txt"><span class="t">👥 Personas</span><span class="s">Las personas de Finanzas y de Físico, y cuáles son la misma.</span></span></button>')+
     (first?'':'<button class="tool-card" type="button" id="p-backup"><span class="tool-txt"><span class="t">💾 Copias de seguridad</span><span class="s">Guardá todo en un archivo o recuperalo, y pasá tus datos de un teléfono a otro.</span></span></button>')+
     '<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="p-save">'+(first?'Empezar':'Guardar')+'</button></div></div>',first);
@@ -3242,12 +3299,12 @@ function openProfile(first){
     if(!name){toast('Decime cómo querés que te llame.');sh.querySelector('#p-name').focus();return}
     const assistant=sh.querySelector('#p-asst').value.trim()||'Clara';
     if(rvl.length||rvList())setPrefs({revAreas:rvSort(rvl)});
-    put('meta','profile',Object.assign({},p,{name,birthday:sh.querySelector('#p-bday').value||null,sex:sh.querySelector('#p-sex').value||null,assistant,updatedAt:Date.now()}));
-    closeSheet();toast(first?'¡Listo, '+name+'! Soy '+assistant+'.':'Datos guardados')});
+    put('meta','profile',Object.assign({},p,{name,birthday:sh.querySelector('#p-bday').value||null,sex:sh.querySelector('#p-sex').value||null,assistant,updatedAt:Date.now()},p.demo&&!demoOn()?{demo:undefined}:{}));
+    closeSheet();if(first&&!tourSeen()){openTour(1);return}toast(first?'¡Listo, '+name+'! Soy '+assistant+'.':'Datos guardados')});
 }
 $('#edit-profile').addEventListener('click',()=>openProfile(false));
 let onboardShown=false;
-function maybeOnboard(){if(standalone()&&!(licPlan()&&licPlan().mask)){if(!root.innerHTML||(licPlan()&&licPlan().expired&&!root.querySelector('#lic-code')&&!sheetLocked)){showLicGate()}return}if(onboardShown||profile()||!loaded.has('meta')||root.innerHTML)return;onboardShown=true;openProfile(true)}
+function maybeOnboard(){if(standalone()&&!(licPlan()&&licPlan().mask)){if(!root.innerHTML||(licPlan()&&licPlan().expired&&!root.querySelector('#lic-code')&&!sheetLocked)){showLicGate()}return}if(demoOn()||onboardShown||(profile()&&!profile().demo)||!loaded.has('meta')||root.innerHTML)return;onboardShown=true;openProfile(true)}
 
 /* preguntas al asistente */
 let sampleFn=null,aiProvider='';
@@ -3300,29 +3357,58 @@ gemSample.json=async(prompt,opts)=>{const {text}=await gemCall(prompt,opts,true)
 gemSample.limits=async()=>({images:{}});
 gemSample.search=async(prompt,opts)=>{const r=await gemCall(prompt,Object.assign({},opts||{},{search:true}),true);let t=String(r.text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');let d=null;
   try{d=JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');try{if(a>=0&&b>a)d=JSON.parse(t.slice(a,b+1))}catch(e2){}}if(!d){const x=new Error('json');x.code='invalid_json';throw x}return{data:d,sources:r.sources||[]}};
+async function aiTryKey(raw,b,st){const k=String(raw||'').trim().replace(/\s/g,'');if(!k){st('Pegá la clave primero.');return false}
+    const old=b.textContent;b.disabled=true;b.textContent='Probando…';st('');
+    try{localStorage.setItem(GKEY,k);localStorage.removeItem(GMOD)}catch(e){}
+    try{await gemModels(k,true);const r=await gemCall('Respondé solo con la palabra: listo',{modelTier:'quick'},false);
+      if(!r||!r.text)throw new Error('vacío');setSample(gemSample,'gemini');return true}
+    catch(e){let msg='No pude conectar con Gemini. Revisá tu internet y probá de nuevo.';
+      if(e&&(e.code==='not_granted'||e.status===400||e.status===401||e.status===403))msg='Google rechazó la clave. Copiala de nuevo, entera, desde AI Studio.';
+      else if(e&&e.code==='rate_limited')msg='La clave anda, pero llegaste al límite de consultas por ahora. Probá más tarde.';
+      if(e&&e.code==='rate_limited'){setSample(gemSample,'gemini')}else{try{localStorage.removeItem(GKEY)}catch(x){}setSample(null)}
+      b.disabled=false;b.textContent=old;st(msg);return false}}
+/* ---------- tutorial: tu nombre, tu estilo y la IA (3 pasos, cada uno se puede saltar) ---------- */
+const TOURKEY='clarity-tour',AISTUDIO='https://aistudio.google.com/apikey';
+function tourSeen(){try{return !!localStorage.getItem(TOURKEY)}catch(e){return true}}
+function openTour(step,first){const N=3,i=Math.max(0,Math.min(N-1,step||0)),dm=demoOn();try{localStorage.setItem(TOURKEY,'1')}catch(e){}
+  const p=profile()||{},pr=prefs(),m=effMode(pr);let body='',next='Siguiente',T='';
+  if(i===0){T='¿Cómo te llamás?';body=`<p class="tr-p">Así te saluda CLARITY.</p><div class="field"><label for="tr-name">Tu nombre o apodo</label><input type="text" id="tr-name" maxlength="40" autocomplete="off" value="${esc(p.name||'')}"></div>`+
+      (dm?'':`<div class="field"><label for="tr-as">Nombre de tu asistente</label><input type="text" id="tr-as" maxlength="24" autocomplete="off" value="${esc(p.assistant||'')}" placeholder="El que quieras"></div>`)+`<p class="tr-tip">Lo cambiás cuando quieras desde ${TR_I.user} arriba a la derecha.</p>`}
+  else if(i===1){T='Elegí tu estilo';const card=(md,x)=>`<button class="pal" type="button" data-mode="${md}" data-pal="${x.id}" aria-pressed="${m===md&&pr[md]===x.id}"><span class="sw" style="background:${x.sw[0]}"><span class="bar" style="background:${x.sw[1]}"></span><span class="dots">${x.sw.slice(2).map(c=>`<i style="background:${c}"></i>`).join('')}</span></span><b>${x.name}</b></button>`;
+    body=`<p class="tr-p">Tocá uno y mirá cómo cambia la app.</p><div class="pals">${PALS.light.map(x=>card('light',x)).join('')}</div><div class="pals">${PALS.dark.map(x=>card('dark',x)).join('')}</div>`+
+      `<div class="switch-row"><span>Cambiar solo entre claro y oscuro<small>Sigue el modo de tu celular.</small></span><button class="switch" type="button" role="switch" id="tr-auto" aria-checked="${pr.mode==='auto'}" aria-label="Cambiar solo entre claro y oscuro"></button></div><p class="tr-tip">Lo cambiás cuando quieras desde ${TR_I.pal} arriba a la derecha.</p>`}
+  else{T='Sumá inteligencia artificial';const on=!!aiKey();next=on?'Terminar':'Guardar y probar';
+    body=on?`<div class="nf-state ok">✨ Ya la tenés activada.</div><p class="tr-p">${dm?'En la demo la usás en Comida: escribí lo que comiste o sacale una foto y calcula las calorías.':'Preguntale a tu asistente, sacale una foto a tu comida o pedile el menú de la semana.'}</p>`:
+      `<p class="tr-p">Es opcional y gratis. ${dm?'En la demo, escribís lo que comiste o le sacás una foto y te calcula las calorías.':'Te arma el menú, lee el ticket del súper y calcula calorías con una foto.'} Para usarla necesitás una clave de Google:</p>`+
+      `<ol class="tr-ol"><li><span>Abrí esta página y entrá con tu cuenta de Google.<a class="btn" href="${AISTUDIO}" target="_blank" rel="noopener">Abrir Google AI Studio</a></span></li><li><span>Aceptá los términos. Si no ves ninguna clave, tocá <b>Create API key</b> (Crear clave de API).</span></li><li><span>Copiá la clave y volvé a CLARITY.</span></li><li><span>Pegala acá:<span class="field"><input type="password" id="tr-key" autocomplete="off" spellcheck="false" placeholder="Tu clave" aria-label="Clave de Gemini"></span></span></li></ol><p class="status" id="tr-st" role="status"></p>`+
+      `<p class="tr-tip">🔒 La clave queda solo en este teléfono: no se la pases a nadie. Lo que le consultes viaja a Google, que en el plan gratis puede usarlo para mejorar sus productos. Google pide ser mayor de 18 años.</p>`}
+  openSheet(`<div class="tr-top"><span class="tr-dots" role="img" aria-label="Paso ${i+1} de ${N}">${Array.from({length:N},(_,k)=>`<i${k<=i?' class="on"':''}></i>`).join('')}</span><button class="link-btn" type="button" id="tr-skip">${i===N-1&&!aiKey()?'Más tarde':'Saltar'}</button></div><h2 class="tr-h">${T}</h2>${body}<div class="tr-act">${i?'<button class="btn" type="button" id="tr-back">Atrás</button>':''}<button class="btn btn-primary" type="button" id="tr-next">${next}</button></div>`,true);
+  const sh=root.querySelector('.sheet'),q=x=>sh.querySelector(x);sh.classList.add('tr-sheet');
+  const end=()=>{closeSheet();render();const n=userName();toast(n?'¡Listo, '+n+'! Ya podés empezar.':'¡Listo! Ya podés empezar.')};
+  const saveN=()=>{const n=q('#tr-name').value.trim(),a=q('#tr-as');const o=Object.assign({},p);if(n)o.name=n;if(a&&a.value.trim())o.assistant=a.value.trim();if(!n&&!p.name)return;
+    /* en la demo se guarda solo el nombre: al comprar, la bienvenida completa pide el resto */
+    if(dm)o.demo=true;o.updatedAt=Date.now();put('meta','profile',o)};
+  q('#tr-skip').addEventListener('click',()=>i<N-1?openTour(i+1):end());
+  if(i)q('#tr-back').addEventListener('click',()=>openTour(i-1));
+  if(i===0){const go=()=>{saveN();openTour(1)};q('#tr-next').addEventListener('click',go);q('#tr-name').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+  if(i===1){q('#tr-next').addEventListener('click',()=>openTour(2));q('#tr-auto').addEventListener('click',()=>{setPrefs({mode:prefs().mode==='auto'?effMode():'auto'});openTour(1)});
+    sh.querySelectorAll('.pal').forEach(b=>b.addEventListener('click',()=>{const md=b.dataset.mode,patch={[md]:b.dataset.pal};if(effMode()!==md)patch.mode=md;setPrefs(patch);openTour(1)}))}
+  if(i===2)q('#tr-next').addEventListener('click',async()=>{if(aiKey()){end();return}const st=t=>{const e=root.querySelector('#tr-st');if(e)e.textContent=t};if(await aiTryKey(q('#tr-key').value,q('#tr-next'),st)){if(root.contains(sh))openTour(2)}})}
+const TR_I={user:'<svg class="tr-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="el ícono de perfil"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',pal:'<svg class="tr-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="el ícono de la paleta"><path d="M12 3a9 9 0 100 18c1.1 0 1.6-.8 1.6-1.6 0-1-.8-1.4-.8-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 004-4c0-4.7-4-8.4-9-8.4z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.500" r="1.2" fill="currentColor"/></svg>'};
 function openAiSettings(){const key=aiKey(),u=aiUsage();let ms=null;try{ms=JSON.parse(localStorage.getItem(GMOD)||'null')}catch(e){}
   openSheet(`<div class="sheet-head"><h2>Inteligencia artificial</h2>${closeBtn}</div>`+
     `<div class="nf-state${key?' ok':''}">${key?'✨ Activada con Gemini (Google).':'Tu asistente, la foto de la comida, la carga rápida y el plan semanal necesitan una clave de Gemini.'}</div>`+
-    `<div class="field"><label for="ai-key">Clave de Gemini</label><div class="cf-qty"><input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(key)}"><button class="btn" type="button" id="ai-eye">Ver</button></div><span class="s">La sacás gratis en aistudio.google.com → Get API key. Queda guardada solo en este teléfono y no viaja en las copias de seguridad.</span></div>`+
+    `<div class="field"><label for="ai-key">Clave de Gemini</label><div class="cf-qty"><input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="Tu clave" value="${esc(key)}"><button class="btn" type="button" id="ai-eye">Ver</button></div><span class="s">La sacás gratis en Google AI Studio. <button class="link-btn" type="button" data-tour="2">Ver cómo, paso a paso</button><br>Queda guardada solo en este teléfono y no viaja en las copias de seguridad.</span></div>`+
     (key?`<div class="kpis two"><div class="kpi"><span>Consultas hoy</span><b>${u.day}</b></div><div class="kpi"><span>Este mes</span><b>${u.month}</b></div></div>`+(ms?`<p class="status" style="margin:0">Modelos: ${esc(ms.main)} y ${esc(ms.quick)} para lo rápido.</p>`:''):'')+
     `<p class="status" id="ai-st" style="margin:0"></p>`+
     `<p class="status" style="margin:0">🔒 Con el plan gratis, Google puede usar lo que le mandás para mejorar sus productos. La app le manda solo lo necesario para cada pregunta y cambia tu nombre por "el usuario". Si activás la facturación en Google, deja de usarlo.</p>`+
     `<div class="actions">${key?'<button class="btn btn-danger" type="button" id="ai-del">Quitar clave</button>':''}<div class="right"><button class="btn btn-primary" type="button" id="ai-save">Guardar y probar</button></div></div>`);
   const sh=root.querySelector('.sheet'),q=x=>sh.querySelector(x),st=t=>{q('#ai-st').textContent=t};
   q('#ai-eye').addEventListener('click',()=>{const i=q('#ai-key');i.type=i.type==='password'?'text':'password';q('#ai-eye').textContent=i.type==='password'?'Ver':'Ocultar'});
-  q('#ai-save').addEventListener('click',async()=>{const k=q('#ai-key').value.trim().replace(/\s/g,'');if(!k){st('Pegá la clave primero.');return}
-    const b=q('#ai-save');b.disabled=true;b.textContent='Probando…';st('');
-    try{localStorage.setItem(GKEY,k);localStorage.removeItem(GMOD)}catch(e){}
-    try{const ms2=await gemModels(k,true);const r=await gemCall('Respondé solo con la palabra: listo',{modelTier:'quick'},false);
-      if(!r||!r.text)throw new Error('vacío');setSample(gemSample,'gemini');toast('¡IA activada! Probala con tu asistente');openAiSettings()}
-    catch(e){let msg='No pude conectar con Gemini. Revisá tu internet y probá de nuevo.';
-      if(e&&(e.code==='not_granted'||e.status===400||e.status===401||e.status===403))msg='Google rechazó la clave. Copiala de nuevo desde AI Studio (empieza con "AIza").';
-      else if(e&&e.code==='rate_limited')msg='La clave anda, pero llegaste al límite de consultas por ahora. Probá más tarde.';
-      if(e&&e.code==='rate_limited'){setSample(gemSample,'gemini')}else{try{localStorage.removeItem(GKEY)}catch(x){}setSample(null)}
-      b.disabled=false;b.textContent='Guardar y probar';st(msg)}});
+  q('#ai-save').addEventListener('click',async()=>{if(await aiTryKey(q('#ai-key').value,q('#ai-save'),st)){toast('¡IA activada! Probala con tu asistente');openAiSettings()}});
   const del=q('#ai-del');if(del)del.addEventListener('click',()=>{if(!del.classList.contains('armed')){del.classList.add('armed');del.textContent='Tocá de nuevo';return}
     try{localStorage.removeItem(GKEY);localStorage.removeItem(GMOD)}catch(e){}setSample(null);toast('Clave quitada');openAiSettings()})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-aiset]');if(b)openAiSettings()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aiset]');if(b)openAiSettings();const t=e.target.closest('[data-tour]');if(t)openTour(+t.dataset.tour)});
 function taskLine(t){return {tarea:t.title,detalle:t.note||null,cuadrante:QUADS[quad(t)].name,importancia:+t.imp||1,urgencia:effUrg(t),fecha_limite:t.due||null,categoria:t.cat||null,ejemplo:!!t.example}}
 function contextTurn(){
   const now=new Date();
@@ -3940,7 +4026,7 @@ function setupRow(i,name,type,on,cur){return '<div class="setup-row"><input type
 
 /* hojas de finanzas */
 const accOptions=sel=>accounts().map(([id,a])=>'<option value="'+esc(id)+'"'+(id===sel?' selected':'')+'>'+esc(a.name)+'</option>').join('');
-function openMov(kind,id,preset){
+function openMov(kind,id,preset){if(!id&&dmBlock('finanzas'))return;
   const m=id?state.movs[id]:Object.assign({kind,date:todayStr(),account:defAcc()},preset||{});
   if(id&&!m)return;kind=m.kind||kind;
   const titles={gasto:'Gasto',ingreso:'Ingreso',transfer:'Transferencia'};const cardPayMode=kind==='gasto'&&!!m.payCard;
@@ -5532,7 +5618,7 @@ const newSet=()=>({type:'n',kg:'',reps:'',rpe:'',done:false});
 function defRest(exId){const ex=exById(exId);return ex.type==='t'?60:['piernas','espalda','pecho'].includes(ex.group)?120:90}
 function inPeriodToday(){const cm=cycleMarks();return !!(cm&&cm.inPeriod(todayStr()))}
 const softKg=v=>{const x=v*0.85;return x>=20?Math.round(x/2.5)*2.5:Math.round(x*2)/2};
-function startLive(rid,fromW,mode){
+function startLive(rid,fromW,mode){if(!live&&dmBlock('entreno'))return;
   if(live){openLive();toast('Ya tenés un entrenamiento en curso.');return}
   if(mode===undefined&&(rid||fromW)&&inPeriodToday()){
     openSheet(`<div class="sheet-head"><h2>Estás en tus días</h2>${closeBtn}</div><p style="margin:0">Podés hacer la rutina como siempre o una versión más liviana. Las dos están bien: lo importante es moverte sin forzar.</p>`+
@@ -6037,7 +6123,7 @@ function addSampleRoutines(){const R=(name,list)=>({name,exercises:list.map(([x,
   put('routines',uid(),R('Empuje',[['press_banca',4],['press_incl_manc',3],['press_hombro_manc',3],['vuelos_lat',3],['ext_polea',3],['press_frances',3]]));
   put('routines',uid(),R('Tirón',[['dominadas',4],['remo_barra',4],['jalon',3],['remo_polea',3],['face_pull',3],['curl_barra',3],['curl_martillo',3]]));
   put('routines',uid(),R('Piernas',[['sentadilla',4],['prensa',3],['pm_rumano',3],['curl_femoral',3],['ext_cuad',3],['gemelos_pie',4]]));toast('Agregué 3 rutinas de ejemplo')}
-function openTrainChooser(){if(live){openLive();return}const rs=Object.entries(state.routines).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+function openTrainChooser(){if(demoOn()){live?openLive():startLive('demo-rt');return}if(live){openLive();return}const rs=Object.entries(state.routines).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
   const ph=(()=>{if(!cycleEnabled())return'';const ci=cycleInfo();if(!ci)return'';if(inPeriodToday())return'Estás en tus días: al elegir una rutina te ofrezco una versión suave.';if(cyHormonal())return'';
       return{folicular:'Fase folicular: la energía suele subir, buen momento para progresar en peso.',ovulacion:'Cerca de la ovulación: solés tener más fuerza, ideal para intentar un récord (cuidá la técnica en las rodillas).',lutea:'Fase lútea: puede costar más; priorizá técnica, descansos largos y no te exijas récords.'}[ci.phase]||''})();
   openSheet(`<div class="sheet-head"><h2>Entrenar</h2>${closeBtn}</div>${ph?`<div class="period-note" style="margin:0"><span class="gdot" style="background:var(--c6);margin:0"></span><span>${ph}</span></div>`:''}<div class="stack">${rs.map(([id,r])=>`<button class="tool-card" type="button" data-trs="${esc(id)}">${chip('dumbbell',4)}<span class="tool-txt"><span class="t">${esc(r.name)}</span><span class="s">${r.exercises.length} ejercicios · ${[...new Set(r.exercises.map(x=>MUSCLES[exById(x.exId).group]))].slice(0,4).join(', ')}</span></span></button>`).join('')}`+
@@ -8664,7 +8750,7 @@ function suppInApp(){if(window.ClarityNative||!loaded.has('supps'))return;const 
   const cr=due.find(x=>isCr(x[1]));setTimeout(()=>toast('💊 Te falta marcar '+due.map(x=>x[1].name).join(', ')+'. Hacelo en Comida.'+(cr?' '+crMsg(cr[0],cr[1]):'')),2600)}
 function fastInApp(){if(window.ClarityNative||!loaded.has('fasts'))return;const f=fastSch();if(f&&f.rem===false)return;const fw=fastWindow();if(!fw||fw.close-Date.now()>30*60000)return;const k='w'+fw.from;let seen='';try{seen=localStorage.getItem('clarity-fwin')||''}catch(e){}if(seen===k)return;try{localStorage.setItem('clarity-fwin',k)}catch(e){}
   const c=new Date(fw.close);setTimeout(()=>toast('🍽 Tu ventana para comer cierra a las '+pad(c.getHours())+':'+pad(c.getMinutes())+'. Después arranca el ayuno de '+fw.g+' h.'),3800)}
-function inAppReminder(){if(!modOn('comida'))return;suppInApp();fastInApp();dzInApp();if(!nutri()||nutri().remind===false||!loaded.has('meals'))return;const h=new Date().getHours(),t=todayStr();const due=REM.filter(r=>h>=r[0]&&!mealsOf(t).some(([,m])=>m.slot===r[1])).pop();if(!due)return;
+function inAppReminder(){if(demoOn())return;if(!modOn('comida'))return;suppInApp();fastInApp();dzInApp();if(!nutri()||nutri().remind===false||!loaded.has('meals'))return;const h=new Date().getHours(),t=todayStr();const due=REM.filter(r=>h>=r[0]&&!mealsOf(t).some(([,m])=>m.slot===r[1])).pop();if(!due)return;
   let seen='';try{seen=localStorage.getItem('clarity-rem')||''}catch(e){}const k=t+due[1];if(seen===k)return;try{localStorage.setItem('clarity-rem',k)}catch(e){}setTimeout(()=>toast('🍽 '+due[2]),1200)}
 
 /* ---------- eventos ---------- */
@@ -8729,7 +8815,7 @@ $('#view-comida').addEventListener('input',e=>{if(e.target.id==='cm-text')qsDraw
 $('#view-comida').addEventListener('change',e=>{if(e.target.id==='cm-slotsel')qsDraw()});
 $('#view-comida').addEventListener('click',e=>{const b=e.target.closest('[data-qsa],[data-qsq]');if(!b)return;const ask=b.dataset.qsq!=null,x=qsList[+(ask?b.dataset.qsq:b.dataset.qsa)];if(!x)return;
   if(qsAdd(x,qsN,ask)){if(!ask)toast('Sumado a '+SLOT_N[curSlot()].toLowerCase()+': '+x.name);$('#cm-text').value='';qsDraw()}});
-function openAddSheet(slot,lock){let sl=slot||curSlot(),chosen=!!lock;const fr=frequentMeals();
+function openAddSheet(slot,lock){if(dmBlock('comida'))return;let sl=slot||curSlot(),chosen=!!lock;const fr=frequentMeals();
   openSheet(`<div class="sheet-head"><h2>Agregar ${SLOT_N[sl].toLowerCase()}</h2>${closeBtn}</div><div class="stack cm-add-sheet">`+
     `<div class="seg slot-seg" id="as-s">${SLOTS.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${k===sl}">${k==='colacion'?'Colación':n}</button>`).join('')}</div>`+
     `<div class="cm-add-row"><input type="text" id="as-t" maxlength="300" placeholder="¿Qué comiste? Ej.: café con leche y 2 medialunas" autocomplete="off"></div>`+
@@ -8945,7 +9031,7 @@ function openWorkLog(id){const a0=id?state.acts[id]:null;const w=Object.assign({
       put('acts',id||uid(),d);closeSheet();toast('Fuerza guardada: ≈ '+fmtN(c2.k,0)+' kcal')});
     const del=q('#wl-del');if(del)del.addEventListener('click',()=>{if(!del.classList.contains('armed')){del.classList.add('armed');del.textContent='Tocá de nuevo';return}remove('acts',id);closeSheet();toast('Eliminado')})};
   draw()}
-function openFisQuick(){openSheet(`<div class="sheet-head"><h2>Registrar</h2>${closeBtn}</div><div class="stack">`+
+function openFisQuick(){if(demoOn()){live?openLive():startLive('demo-rt');return}openSheet(`<div class="sheet-head"><h2>Registrar</h2>${closeBtn}</div><div class="stack">`+
   [['train','dumbbell',4,'Entrenar pesas',live?'Volver al entrenamiento en curso':'Empezar una rutina o un entrenamiento libre'],['sport','run',6,'Registrar deporte','Running, bici, trekking y más'],['work','tool',13,'Fuerza / trabajo físico','Mudanzas, limpieza, cargar peso: calorías según horas e intensidad'],['timer','flame',2,'Temporizador de intervalos',iv?'Volver a los intervalos en curso':'HIIT, Tabata y circuitos, con aviso aunque apagues la pantalla'],['match','ball',3,'Cargar partido','Fútbol o pádel, con tu nota'],['body','heart',5,'Registrar peso o medidas','Para seguir tu evolución']]
   .map(([k,i,c,t,s])=>`<button class="tool-card" type="button" data-fq="${k}">${chip(i,c)}<span class="tool-txt"><span class="t">${t}</span><span class="s">${s}</span></span></button>`).join('')+'</div>');
   root.querySelector('.sheet').addEventListener('click',e=>{const b=e.target.closest('[data-fq]');if(!b)return;closeSheet();fisAction(b.dataset.fq)})}
@@ -9076,11 +9162,15 @@ function nbWimg(){if(!NB||typeof NB.setWidgetImage!=='function')return;let map={
     const im=new Image();im.onload=()=>{try{const k=Math.min(1,720/im.naturalWidth,360/im.naturalHeight),W=Math.max(1,Math.round(im.naturalWidth*k)),H=Math.max(1,Math.round(im.naturalHeight*k)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,0,0,W,H);
       NB.setWidgetImage(id,cv.toDataURL('image/jpeg',.82).split(',')[1]);map[id]=ref;keep()}catch(e){}};im.src=u})}
 let nbTimer=null;
-function nbPush(){if(!NB||backend!=='local')return;clearTimeout(nbTimer);nbTimer=setTimeout(()=>{try{NB.setWidgetData(JSON.stringify(nbData()))}catch(e){}try{nbWimg()}catch(e){}nbNotifPush()},300)}
+/* Los avisos, los widgets y las tareas en segundo plano son de los planes: en la demo (o sin activar) Android los apaga.
+   Con un plan vencido no se toca nada, así al renovar los widgets siguen en su lugar. */
+function nbPaid(){const p=licPlan();return !!(p&&!p.demo)}
+function nbPlan(){if(!NB||typeof NB.setPlan!=='function')return;const p=licPlan();if(p&&p.expired)return;try{NB.setPlan(nbPaid())}catch(e){}}
+function nbPush(){if(!NB||backend!=='local')return;nbPlan();if(!nbPaid()){clearTimeout(nbTimer);return}clearTimeout(nbTimer);nbTimer=setTimeout(()=>{try{NB.setWidgetData(JSON.stringify(nbData()))}catch(e){}try{nbWimg()}catch(e){}nbNotifPush()},300)}
 /* ---------- recordatorios con la app cerrada ---------- */
 const NB_MEALS=[['desayuno',10,'¿Ya desayunaste?','Anotalo en Comida así no se te pasa.'],['almuerzo',14,'Te falta cargar el almuerzo','Tocá para anotarlo en Comida.'],['merienda',18,'¿Merendaste?','Cargalo ahora que te acordás.'],['cena',21,'Antes de cerrar el día','Cargá la cena en Comida.']];
 const nbNP=()=>Object.assign({rev:true,exp:true,meals:true,tasks:true,dues:true,week:true,pantry:true,sched:true,habits:true,supps:true,dz:true,morn:true,prot:true,lead:30},prefs().notif||{});
-function nbNotifCfg(){const np=nbNP(),rules=[],once=[];
+function nbNotifCfg(){if(!nbPaid())return{rules:[],once:[]};const np=nbNP(),rules=[],once=[];
   if(np.rev)rules.push({id:'rev',h:20,m:0,title:'Revisión de las 20 h',body:(typeof revBody==='function'?revBody():'Tachá lo que hiciste y anotá lo que viene para mañana.'),open:'review',cond:'review'});
   if(np.exp)rules.push({id:'exp',h:23,m:0,title:'¿Cargaste los gastos de hoy?',body:'Todavía no anotaste ningún gasto hoy. Hacelo ahora que está fresco.',open:'newgasto',cond:'gasto'});
   if(np.meals&&typeof nutri==='function'&&nutri()&&nutri().remind!==false)NB_MEALS.forEach(([sl,h,t,b])=>rules.push({id:'meal-'+sl,h,m:0,title:t,body:b,open:'meal:'+sl,cond:'meal:'+sl}));
@@ -9159,7 +9249,7 @@ function openNotifSettings(){const draw=()=>{const np=nbNP(),st=nbNotifStatus();
       else if(b.id==='nf-bat'){try{NB.openBatterySettings()}catch(e){}}
       else if(b.id==='nf-test'){if(nbNotifStatus()!=='on'){toast('Primero activá las notificaciones.');return}try{NB.testNotification()}catch(e){}toast('Mirá la barra de notificaciones')}})};
   draw();window.clarityNotifChanged=()=>{const h=root.querySelector('.sheet h2');if(h&&h.textContent==='Notificaciones')draw();nbNotifPush()}}
-function nbImport(){if(!NB||backend!=='local')return;let list=[];try{list=JSON.parse(NB.takePending()||'[]')}catch(e){list=[]}
+function nbImport(){if(!NB||backend!=='local')return;if(!nbPaid()){nbPush();return}let list=[];try{list=JSON.parse(NB.takePending()||'[]')}catch(e){list=[]}
   if(!list.length){nbPush();return}
   let nG=0,nT=0,eatMov=null;const trOps=[];
   list.forEach(p=>{try{
