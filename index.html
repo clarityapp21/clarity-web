@@ -1215,7 +1215,7 @@ span.set-type{flex:none}
 .tabbar button[data-view="agenda"]{--tc:var(--s-ag)}.tabbar button[data-view="finanzas"]{--tc:var(--s-fin)}.tabbar button[data-view="entreno"]{--tc:var(--s-fis)}.tabbar button[data-view="comida"]{--tc:var(--s-cm)}
 .tabbar button svg{color:color-mix(in srgb,var(--tc) 55%,var(--muted))}
 .tabbar button[aria-selected="true"]{color:var(--tc)}.tabbar button[aria-selected="true"] svg{color:var(--tc)}
-.tr-sheet{gap:16px}.tr-top{display:flex;justify-content:space-between;align-items:center}.tr-dots{display:flex;gap:6px}.tr-dots i{width:26px;height:4px;border-radius:2px;background:var(--line)}.tr-dots i.on{background:var(--hi)}.tr-h{margin:0;font-size:25px;line-height:1.15;letter-spacing:0;text-transform:none}.tr-p{margin:0;color:var(--muted);line-height:1.5}.tr-tip{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.tr-i{width:17px;height:17px;vertical-align:-3px;color:var(--ink)}
+.upd-bar{margin:4px 0 14px}.upd-v{margin:0;text-align:center;color:var(--muted);font-size:13px}.tr-act a.btn{display:flex;align-items:center;text-decoration:none;flex:1}.tr-sheet{gap:16px}.tr-top{display:flex;justify-content:space-between;align-items:center}.tr-dots{display:flex;gap:6px}.tr-dots i{width:26px;height:4px;border-radius:2px;background:var(--line)}.tr-dots i.on{background:var(--hi)}.tr-h{margin:0;font-size:25px;line-height:1.15;letter-spacing:0;text-transform:none}.tr-p{margin:0;color:var(--muted);line-height:1.5}.tr-tip{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.tr-i{width:17px;height:17px;vertical-align:-3px;color:var(--ink)}
 .tr-ol{list-style:none;counter-reset:t;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}.tr-ol li{counter-increment:t;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;line-height:1.45}.tr-ol li::before{content:counter(t);width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}.tr-ol .btn{display:flex;justify-content:center;min-height:46px;margin-top:8px;text-decoration:none;color:var(--ink)}.tr-ol .field{margin-top:8px}.tr-act{display:flex;gap:10px}.tr-act .btn{justify-content:center;min-height:48px}.tr-act .btn-primary{flex:1}
 .dm-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px 12px;margin:4px 0 14px;font-size:14px}.dm-pr{grid-column:1/-1;display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.dm-pr i{display:block;height:4px;border-radius:2px;background:var(--q-deleg)}
 .dm-more{margin-top:18px}.dm-more .btn{justify-content:center;min-height:48px}.dm-more ul,.dm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}.dm-more li,.dm-list li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start}.dm-more svg,.dm-list svg{width:20px;height:20px;color:var(--muted);margin-top:1px}.dm-list svg{color:var(--q-deleg)}.dm-more small,.dm-list small{display:block;color:var(--muted);font-size:13.5px;line-height:1.4}.dm-list b,.dm-more li b{font-weight:600}
@@ -2317,6 +2317,8 @@ function applyPlan(){const l=modList(),tb=document.querySelector('.tabbar');
   const f=$('#fab');if(f)f.hidden=!l.length;
   ['agenda','finanzas','entreno','comida'].forEach(k=>{const el=$('#view-'+k);if(el&&!l.length)el.hidden=true});
   if(l.length&&!modOn(view))setViewQuiet(l[0][0]);
+  /* sin plan se ocultan las cuatro secciones: al activar (demo, código o renovación) hay que volver a mostrar la actual */
+  if(l.length){const el=$('#view-'+view);if(el&&el.hidden)el.hidden=false}
   /* aviso: le quedan 5 días o menos (una vez por día) */
   if(!standalone())return;const p=licPlan();if(!p||!p.next||!p.mask)return;const left=Math.ceil((p.next-licNow())/864e5),k=todayStr();
   if(left<=5&&licWarned!==k){let seen='';try{seen=localStorage.getItem('clarity-planwarn')||''}catch(e){}licWarned=k;if(seen!==k){try{localStorage.setItem('clarity-planwarn',k)}catch(e){}
@@ -2493,6 +2495,7 @@ async function init(){
         ()=>toast('Se cortó la sincronización. Recargá la página.'));
     });
   }else{backend='local';loadLocal();COLS.forEach(c=>loaded.add(c));render();limgLoadAll().then(()=>setTimeout(autoBackup,4000))}
+  setTimeout(()=>updCheck(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
   setTimeout(()=>fetchRates(),3000);setInterval(()=>fetchRates(),30*60e3);
 }
 
@@ -3282,7 +3285,7 @@ function openProfile(first){
     (first?'':'<button class="tool-card" type="button" data-tour="0"><span class="tool-txt"><span class="t">🎨 Personalizá CLARITY</span><span class="s">Tutorial de 3 pasos: tu nombre, tu estilo y la inteligencia artificial.</span></span></button>')+
     (first?'':'<button class="tool-card" type="button" id="p-people"><span class="tool-txt"><span class="t">👥 Personas</span><span class="s">Las personas de Finanzas y de Físico, y cuáles son la misma.</span></span></button>')+
     (first?'':'<button class="tool-card" type="button" id="p-backup"><span class="tool-txt"><span class="t">💾 Copias de seguridad</span><span class="s">Guardá todo en un archivo o recuperalo, y pasá tus datos de un teléfono a otro.</span></span></button>')+
-    '<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="p-save">'+(first?'Empezar':'Guardar')+'</button></div></div>',first);
+    '<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="p-save">'+(first?'Empezar':'Guardar')+'</button></div></div>'+(!first&&appVer()?'<p class="upd-v">CLARITY, versión '+appVer()+' · <button class="link-btn" type="button" data-upd>'+(updNew()?'Hay una nueva':'Buscar actualización')+'</button></p>':''),first);
   const sh=root.querySelector('.sheet');
   sh.querySelector('#p-name').value=p.name||'';sh.querySelector('#p-bday').value=p.birthday||'';sh.querySelector('#p-asst').value=p.assistant||'';sh.querySelector('#p-sex').value=p.sex||'';
   setTimeout(()=>sh.querySelector('#p-name').focus(),50);
@@ -3367,6 +3370,25 @@ async function aiTryKey(raw,b,st){const k=String(raw||'').trim().replace(/\s/g,'
       else if(e&&e.code==='rate_limited')msg='La clave anda, pero llegaste al límite de consultas por ahora. Probá más tarde.';
       if(e&&e.code==='rate_limited'){setSample(gemSample,'gemini')}else{try{localStorage.removeItem(GKEY)}catch(x){}setSample(null)}
       b.disabled=false;b.textContent=old;st(msg);return false}}
+/* ---------- aviso de versión nueva (solo en el APK): pregunta a la página qué versión hay ---------- */
+const UPKEY='clarity-upd',UPURL='https://appclarity.com.ar/';
+function appVer(){try{const N=window.ClarityNative;return N&&typeof N.appVersion==='function'?(+N.appVersion()||0):0}catch(e){return 0}}
+function updGet(){try{return JSON.parse(localStorage.getItem(UPKEY)||'null')||{}}catch(e){return{}}}
+function updSet(o){try{localStorage.setItem(UPKEY,JSON.stringify(Object.assign(updGet(),o)))}catch(e){}}
+function updNew(){const v=appVer(),u=updGet();return v&&u.v>v?u.v:0}
+async function updCheck(force){const v=appVer();if(!v)return false;const u=updGet();if(!force&&u.at&&Date.now()-u.at<12*3600e3&&Date.now()>=u.at){updPaint();return true}
+  try{const d=JSON.parse(await netGet(UPURL+'version.json?t='+Date.now()));if(!(+d.v>0))return false;updSet({v:+d.v,txt:String(d.txt||'').slice(0,300),at:Date.now()});updPaint();return true}catch(e){updPaint();return false}}
+function updPaint(){const n=updNew(),u=updGet(),show=!!n&&!(u.hide===n&&Date.now()<(u.until||0));
+  ['agenda','finanzas','entreno','comida'].forEach(k=>{const V=$('#view-'+k);if(!V)return;let b=V.querySelector('.upd-bar');if(!show){if(b)b.remove();return}const h=V.querySelector('.fin-head');if(b||!h)return;
+    b=document.createElement('div');b.className='notice upd-bar';b.innerHTML='<span class="notice-dot" aria-hidden="true"></span><p>Hay una versión nueva de CLARITY.</p><button class="link-btn" type="button" data-upd>Actualizar</button>';h.after(b)})}
+function openUpdate(){const n=updNew(),u=updGet();
+  openSheet(`<div class="sheet-head"><h2>Versión nueva</h2>${closeBtn}</div><p class="welcome-lead">Tenés la ${appVer()} y ya está la ${n}.${u.txt?' '+esc(u.txt):''}</p>`+
+    `<ol class="tr-ol"><li><span>Tocá <b>Descargar</b>. Se abre tu navegador y baja la app.</span></li><li><span>Abrí el archivo descargado y tocá <b>Actualizar</b>.</span></li></ol>`+
+    `<div class="nf-state ok"><span>Se instala encima: tus datos y tu plan quedan como están. <b>No desinstales la que tenés</b>, porque ahí sí se borran.</span></div>`+
+    `<div class="tr-act"><button class="btn" type="button" id="up-later">Después</button><a class="btn btn-primary" href="${UPURL}CLARITY.apk" target="_blank" rel="noopener" id="up-go">Descargar</a></div>`);
+  root.querySelector('#up-later').addEventListener('click',()=>{updSet({hide:n,until:Date.now()+3*864e5});closeSheet();updPaint()})}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-upd]');if(!t)return;if(updNew()){openUpdate();return}
+  t.disabled=true;const ok=await updCheck(true);t.disabled=false;if(updNew())openUpdate();else toast(ok?'Ya tenés la última versión.':'No pude revisar ahora. Probá con internet.')});
 /* ---------- tutorial: tu nombre, tu estilo y la IA (3 pasos, cada uno se puede saltar) ---------- */
 const TOURKEY='clarity-tour',AISTUDIO='https://aistudio.google.com/apikey';
 function tourSeen(){try{return !!localStorage.getItem(TOURKEY)}catch(e){return true}}
