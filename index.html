@@ -8567,8 +8567,11 @@ function dzCard(){const t=dzAt();
   if(b&&m<180&&b-t<3*3600000)tips.push('<span class="warn-t">⚠️ Te acostás a las '+dzBed()+(b>t?': quedarían '+fmtDur((b-t)/60000)+' de digestión.':'.')+' Lo ideal son 3 h.</span>');
   return `<button type="button" class="dz-card" id="dz-open"><span class="dz-top"><span class="dz-ic">${ph[1]}</span><span><b>${ph[2]}</b><small>Comiste a las ${dzHm(t)} · hace ${fmtDur(m)}</small></span><span class="chev">›</span></span><span class="dz-bar"><i style="width:${Math.min(100,m/180*100).toFixed(1)}%"></i><s style="left:33.3%"></s><s style="left:66.6%"></s></span><span class="dz-lbl"><span>Comida</span><span>1 h</span><span>2 h</span><span>3 h</span></span>${tips.map(x=>`<p>${x}</p>`).join('')}</button>`}
 /* "ya podés dormir": 3 h después de la cena (una comida desde las 18 h) o, con horario fijo y sin cena cargada, 3 h después del cierre de hoy */
-function dzSleepAt(){let t=dzAt();const h=t?new Date(t).getHours():-1;if(t&&!(h>=18||h<4))t=0;
-  if(!t){const f=fastSch();if(f){const d=new Date();d.setHours(+f.to.slice(0,2),+f.to.slice(3,5),0,0);if(d.getTime()>Date.now()+12*3600000)d.setDate(d.getDate()-1);t=d.getTime()}}
+function dzSleepAt(){let t=dzAt();
+  /* tiene que haber una comida cargada a la noche (no alcanza con empezar el ayuno) */
+  const now=Date.now();let lm=0;Object.values(state.meals||{}).forEach(m=>{const c=+m.createdAt;if(c&&c<=now&&m.date===ymd(new Date(c))&&c>lm)lm=c});const fx=prefs().dzFix;if(fx&&+fx.at&&+fx.at<=now&&+fx.at>lm)lm=+fx.at;
+  if(!lm||now-lm>4*3600000)t=0;else t=Math.max(lm,t&&t<=lm?t:lm);const h=t?new Date(t).getHours():-1;if(t&&!(h>=18||h<4))t=0;
+  /* solo si cargaste la cena: sin comida a la noche no hay aviso */
   return t?{t,at:t+3*3600000}:null}
 const dzSleepMsg=z=>'Pasaron 3 h desde que comiste ('+dzHm(z.t)+'): ya hiciste la mayor parte de la digestión. Buen momento para acostarte. ¡Buenas noches!';
 function dzInApp(){if(window.ClarityNative||!loaded.has('meals'))return;const np=prefs().notif||{};if(np.dz===false)return;const z=dzSleepAt();if(!z||Date.now()<z.at||Date.now()>z.at+90*60000)return;
@@ -9630,7 +9633,7 @@ function openNotifSettings(){const draw=()=>{const np=nbNP(),st=nbNotifStatus();
       sw('meals','Comidas','A las 10, 14, 18 y 21 h, si te falta cargar esa comida.'+(hasN?'':' Se activa cuando configurás Comida.'))+
       sw('morn','Resumen de la mañana','Lo que tenés para hoy: pendientes, turnos, vencimientos y ayuno. La hora se cambia en el resumen (8:00 si no elegís).')+
       sw('prot','Proteína','A la hora de la cena, si te falta proteína: cuánta y qué tenés en la heladera.')+
-      sw('dz','Hora de dormir','3 h después de la cena, cuando ya hiciste la digestión. Usa tu última comida desde las 18 h o tu horario fijo para comer.')+
+      sw('dz','Hora de dormir','3 h después de la cena, cuando ya hiciste la digestión. Solo si cargaste la cena (tu última comida desde las 18 h).')+
       sw('tasks','Tareas con horario','Para turnos y entregas que tengan hora.')+
       sw('habits','Contadores','A la hora que elijas en cada contador.')+
       sw('supps','Suplementos','A la hora que elijas en cada suplemento, si todavía no lo tildaste.')+
