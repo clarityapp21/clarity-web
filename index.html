@@ -407,8 +407,8 @@ input[type=text],input[type="password"],input[type=date],input[type=month],input
 .ij-mini{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13px}
 .ij-mini-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.ij-mini .t{font-weight:600}.ij-mini .s{color:var(--muted);font-size:12.5px}
 .ij-scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
-#fis-injcheck .ij-scale button{width:100%;height:26px;min-height:0;min-width:0;padding:0;border-radius:7px!important;border:1px solid var(--line);background:var(--surface-2);font:inherit;font-size:12px;cursor:pointer;color:inherit}
-.ij-spark{display:flex;align-items:flex-end;gap:2px;height:20px;width:44px;flex:none}.ij-spark i{flex:1;border-radius:2px;display:block}
+#fis-injcheck .ij-scale button,.ij-scale button{width:100%;height:26px;min-height:0;min-width:0;padding:0;border-radius:7px!important;border:1px solid var(--line);background:var(--surface-2);font:inherit;font-size:12px;cursor:pointer;color:inherit}
+.ij-scale button[aria-pressed=true]{background:var(--s-fis);color:#fff;border-color:var(--s-fis)}.ij-box{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.ij-spark{display:flex;align-items:flex-end;gap:2px;height:20px;width:44px;flex:none}.ij-spark i{flex:1;border-radius:2px;display:block}
 .rs-pz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--q-deleg);margin-top:4px}
 .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .cards-sec{padding:12px}
@@ -3147,7 +3147,7 @@ function openMorning(){const d=todayStr(),m=mnData(d),pf=profile();put('meta','s
 let rvS=null;
 function openReview(){rvS={i:0,sub:null,added:[],when:'sem',imp:'normal'};rvBuild();rvRender()}
 function rvBuild(){const pend=Object.values(state.tasks).some(t=>!t.done)||Object.values(state.tasks).some(t=>t.done&&t.doneAt&&ymd(new Date(t.doneAt))===todayStr());
-  rvS.steps=(rvList()?[]:['setup']).concat(pend?['done']:[],rvItems().map(a=>'a:'+a.key),(modOn('entreno')&&typeof activeInj==='function'&&activeInj().length?['inj']:[]),['diary','end'])}
+  rvS.steps=(rvList()?[]:['setup']).concat(pend?['done']:[],rvItems().map(a=>'a:'+a.key),(modOn('entreno')&&typeof activeInj==='function'&&((rvS.injL&&rvS.injL.length)||injTodo().length)?['inj']:[]),['diary','end'])}
 const rvHead=(ic,q,h)=>`<div class="rv-q"><span class="rv-ic">${ic}</span><h3>${esc(q)}</h3>${h?`<p>${esc(h)}</p>`:''}</div>`;
 function rvAddedHtml(key){const l=rvS.added.filter(x=>(!key||x.key===key)&&state.tasks[x.id]);if(!l.length)return'';
   return `<ul class="rv-added">${l.map(x=>{const t=state.tasks[x.id];return `<li><span>✓</span><span><b>${esc(t.title)}</b><small>${t.due?esc(dueInfo(t.due).t):'Sin fecha'} · ${+t.imp>=5?'muy importante':+t.imp<=2?'poco importante':'importancia normal'}</small></span><button type="button" class="iconbtn" data-rvundo="${esc(x.id)}" aria-label="Borrar">✕</button></li>`}).join('')}</ul>`}
@@ -3172,8 +3172,8 @@ function rvRender(){const N=rvS.steps.length;if(rvS.i>=N)rvS.i=N-1;const st=rvS.
       foot=`<button class="btn btn-primary rv-wide" type="button" data-rvsave="1">Anotar</button>`}
     else if(rvS.sub==='more'){body=`<div class="rv-q"><span class="rv-ic">${a.icon}</span><h3>¿Algo más ${esc(a.of)}?</h3></div>`+rvAddedHtml(a.key)+`<div class="rv-yn"><button class="btn" type="button" data-rvyn="no">No, seguir</button><button class="btn btn-primary" type="button" data-rvyn="si">Sí, otra</button></div>`}
     else{body=rvHead(a.icon,a.q,a.hint)+rvAddedHtml(a.key)+`<div class="rv-yn"><button class="btn" type="button" data-rvyn="no">No</button><button class="btn btn-primary" type="button" data-rvyn="si">Sí</button></div>`+cfg}}
-  else if(st==='inj'){const td=todayStr(),L=activeInj();body=rvHead('🩹',L.length>1?'¿Cómo están tus molestias hoy?':'¿Cómo está tu '+injName(L[0][1])+' hoy?','Tocá cuánto te dolió. Queda anotado para ver cómo va mejorando.')+
-      `<div class="rv-inj">${L.map(([id,i])=>{const v=(i.pain||{})[td];return `<div class="rv-inj-row"><b>${esc(injName(i).replace(/^./,c=>c.toUpperCase()))}</b><div class="seg">${INJ_PAIN.map((t,k)=>`<button type="button" data-rvpain="${esc(id)}|${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div><button class="link-btn" type="button" data-rvheal="${esc(id)}">Ya me recuperé</button></div>`}).join('')}</div>`;foot=next('Seguir')}
+  else if(st==='inj'){const td=todayStr(),L=(rvS.injL||(rvS.injL=injTodo())).filter(([id])=>state.injuries[id]&&!state.injuries[id].healed);body=rvHead('🩹',L.length>1?'¿Cómo están tus molestias hoy?':L.length?'¿Cómo está tu '+injName(L[0][1])+' hoy?':'¡Listo, ya está anotado!','Tocá cuánto te dolió: 0 es nada y 10 es mucho. Queda anotado para ver cómo va mejorando.')+
+      `<div class="rv-inj">${L.map(([id,i])=>{const v=injDay(state.injuries[id]||i,td);return `<div class="rv-inj-row"><b>${esc(injName(i).replace(/^./,c=>c.toUpperCase()))}</b><div class="ij-scale">${Array.from({length:11},(_,n)=>`<button type="button" data-rvpain="${esc(id)}|${n}" aria-pressed="${v===n}">${n}</button>`).join('')}</div><button class="link-btn" type="button" data-rvheal="${esc(id)}">Ya me recuperé</button></div>`}).join('')}</div>`;foot=next('Seguir')}
   else if(st==='diary'){body=rvHead('📓','¿Cómo fue el día?','Dos líneas alcanzan. Si no tenés ganas, seguí de largo.')+'<textarea id="r-diary" rows="4" placeholder="Hoy…"></textarea>';foot=next('Seguir')}
   else{const n=rvS.added.filter(x=>state.tasks[x.id]).length;body=rvHead('🌙','¡Listo!',n?'Anotaste '+n+(n===1?' pendiente nuevo.':' pendientes nuevos.'):'No anotaste nada nuevo. ¡Día tranquilo!')+rvAddedHtml()+cfg;
     foot=`<button class="btn btn-primary rv-wide" type="button" id="r-finish">Terminar revisión</button>`}
@@ -3185,7 +3185,7 @@ function rvRender(){const N=rvS.steps.length;if(rvS.i>=N)rvS.i=N-1;const st=rvS.
   const w=sh.querySelector('#rv-what');if(w){setTimeout(()=>w.focus(),60);w.addEventListener('keydown',e=>{if(e.key==='Enter')sh.querySelector('[data-rvsave]').click()})}
   sh.addEventListener('click',e=>{if(e.target.closest('[data-close]')){rvDiary();if(rvTyped())toast('Guardé el pendiente que estabas escribiendo')}},true);
   sh.addEventListener('click',e=>{const b=e.target.closest('[data-rvback],[data-rvnext],[data-rvyn],[data-rvw],[data-rvi],[data-rvsave],[data-rvundo],[data-rvcfg],[data-rvpain],[data-rvheal],#r-finish');if(!b)return;const d=b.dataset;
-    if(d.rvpain){const [id,k]=d.rvpain.split('|'),i=state.injuries[id];if(i){const pn=Object.assign({},i.pain||{});pn[todayStr()]=+k;put('injuries',id,Object.assign({},i,{pain:pn}));b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}return}
+    if(d.rvpain){const [id,k]=d.rvpain.split('|'),i=state.injuries[id];if(i){put('injuries',id,Object.assign({},i,{log:Object.assign({},i.log||{},{[todayStr()]:+k})}));b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}return}
     if(d.rvheal){const i=state.injuries[d.rvheal];if(i){put('injuries',d.rvheal,Object.assign({},i,{healed:todayStr()}));toast('¡Bien ahí! Volvé de a poco.')}rvBuild();rvRender();return}
     if(d.rvback){rvDiary();if(rvS.sub)rvS.sub=null;else{rvS.i=Math.max(0,rvS.i-1);const p=rvS.steps[rvS.i];rvS.sub=p&&p.startsWith('a:')&&rvS.added.some(x=>'a:'+x.key===p)?'more':null}rvRender()}
     else if(d.rvnext){if(st==='setup'){setPrefs({revAreas:rvSort(rvS.ed)});rvS.ed=null;rvBuild();rvS.i=0}else{rvDiary();rvS.i++}rvS.sub=null;rvRender()}
@@ -6412,7 +6412,7 @@ function dotsAll(){const out=[],T=todayStr(),add=(mod,sec,sig,txt)=>out.push({mo
   try{const pz=accounts().filter(([,a])=>a.type==='credito'&&a.planZ).flatMap(([id])=>pzPending(id));if(pz.length)add('finanzas','cards','pz:'+pz.map(x=>x[0]).sort().join(','),pz.length===1?'Elegí las cuotas de 1 compra en Plan Z':'Elegí las cuotas de '+pz.length+' compras en Plan Z')}catch(e){}
   try{const h=((state.meta.state||{}).stkHits||[]).filter(x=>Date.now()-(x.at||0)<6*36e5);if(h.length)add('finanzas','stocks','stk:'+h.map(x=>x.sym+x.at).join(','),(h.length===1?h[0].name+' ':'Tus acciones ')+(h.length===1?(h[0].c>0?'subió':'bajó'):'se movieron')+' más de lo que marcaste')}catch(e){}
   try{const m=figPending('mes'),a=figPending('ses'),b=figPending('acc');if(m.length||a.length||b.length)add('entreno','gym','stk:'+m.join('.')+'|'+a.join('.')+'|'+b.join('.'),'Tenés calcomanías nuevas para pegar')}catch(e){}
-  try{if(new Date().getHours()>=12&&activeInj().some(i=>!(i.pain||{})[T]))add('entreno','inj','inj:'+T,'Anotá cómo sigue tu molestia hoy')}catch(e){}
+  try{if(new Date().getHours()>=12&&injTodo().length)add('entreno','inj','inj:'+T,'Anotá cómo sigue tu molestia hoy')}catch(e){}
   return out}
 function dotsNow(){const seen=dotSeen(),dm=demoOn();return dotsAll().filter(d=>!seen.has(d.sig)&&(!dm||(DM[d.mod]&&DM[d.mod].ok.includes(d.sec))))}
 function dotGo(mod,sec){const w=(secWrapped[mod]||{})[sec];dotMark(dotsNow().filter(d=>d.mod===mod&&d.sec===sec).map(d=>d.sig));
@@ -7031,7 +7031,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='wt-form')return;e.preve
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wr!=null&&b.closest('#fis-wt')){wtRange=+b.dataset.wr;renderWeightDaily()}else if(b.id==='wt-hist')openWeightHist();else if(b.id==='wt-proj')openWeightProj()
   else if(b.dataset.ijc){const [id,v]=b.dataset.ijc.split('|');const i=state.injuries[id];if(!i)return;put('injuries',id,Object.assign({},i,{log:Object.assign({},i.log||{},{[todayStr()]:+v})}));toast(+v===0?'¡Buenísimo! Sin dolor hoy':'Anotado')}
   else if(b.dataset.ijheal){const i=state.injuries[b.dataset.ijheal];if(i){put('injuries',b.dataset.ijheal,Object.assign({},i,{healed:todayStr(),healedAt:Date.now()}));toast('¡Qué bueno! La marqué como recuperada')}}
-  else if(b.dataset.ijedit){const id=b.dataset.ijedit,i=state.injuries[id];if(i){const l=Object.assign({},i.log||{});delete l[todayStr()];put('injuries',id,Object.assign({},i,{log:l}))}}});
+  else if(b.dataset.ijedit){const id=b.dataset.ijedit,i=state.injuries[id];if(i){const l=Object.assign({},i.log||{}),pn=Object.assign({},i.pain||{});delete l[todayStr()];delete pn[todayStr()];put('injuries',id,Object.assign({},i,{log:l,pain:pn}))}}});
 function openWeightProj(){const t=nTargets(),ws=Object.values(state.body).filter(b=>+b.kg>0).sort((a,b)=>a.date<b.date?-1:1),last=ws[ws.length-1];
   const g=Object.values(state.fgoals||{}).find(x=>x&&x.type==='weight'&&+x.target>0&&!x.done),goal=g?+g.target:null;
   const days=Array.from({length:14},(_,i)=>shiftDay(todayStr(),-i-1)).filter(d=>mealsOf(d).length);const intake=days.length?days.reduce((a,d)=>a+sumM(mealsOf(d)).kcal,0)/days.length:null;
@@ -7053,10 +7053,11 @@ function openWeightHist(){const ws=Object.values(state.body).filter(b=>+b.kg>0).
     (ws.length?`<div class="cd-list">${ws.map((b,i)=>{const p=ws[i+1];const df=p?+b.kg-p.kg:null;return `<button type="button" class="vmov" data-wh="${esc(b.date)}"><span><span class="t">${esc(longDate(b.date))}</span>${df!=null?`<span class="s">${df>0?'+':''}${fmtN(df,1)} kg</span>`:''}</span><span class="amt">${fmtN(+b.kg,1)} kg</span></button>`}).join('')}</div>`:'<p class="empty">Todavía no hay registros.</p>'));
   const sh=root.querySelector('.sheet');sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wh){openBody(b.dataset.wh);sheetBack=openWeightHist}else if(b.id==='wh-new'){openBody();sheetBack=openWeightHist}})}
 /* ---------- control diario de la lesión ---------- */
-function renderInjCheck(){const el=$('#fis-injcheck');if(!el)return;const t=todayStr(),act=activeInj();el.hidden=!act.length;if(!act.length){el.innerHTML='';return}
-  el.innerHTML=act.map(([id,i])=>{const lg=i.log||{},v=lg[t],y=lg[shiftDay(t,-1)];const nm=injName(i).replace(/^./,c=>c.toUpperCase());
-    const ok3=[0,1,2].every(k=>lg[shiftDay(t,-k)]===0);
-    const trend=Array.from({length:7},(_,k)=>lg[shiftDay(t,k-6)]).map(x=>`<i style="height:${x==null?2:Math.max(3,x*1.8)}px;background:${x==null?'var(--line)':x>=7?'var(--q-do)':x>=4?'var(--q-deleg)':'var(--s-fis)'}"></i>`).join('');
+function renderInjCheck(){const el=$('#fis-injcheck');if(el){el.hidden=true;el.innerHTML=''}}
+function injCheckHtml(list){const t=todayStr();
+  return list.map(([id,i])=>{const lg=i.log||{},v=injDay(i,t),y=injDay(i,shiftDay(t,-1));const nm=injName(i).replace(/^./,c=>c.toUpperCase());
+    const ok3=[0,1,2].every(k=>injDay(i,shiftDay(t,-k))===0);
+    const trend=Array.from({length:7},(_,k)=>injDay(i,shiftDay(t,k-6))).map(x=>`<i style="height:${x==null?2:Math.max(3,x*1.8)}px;background:${x==null?'var(--line)':x>=7?'var(--q-do)':x>=4?'var(--q-deleg)':'var(--s-fis)'}"></i>`).join('');
     return `<div class="ij-mini">${chip('heart',1,'sm')}<div class="ij-mini-main"><span class="t">${esc(nm)} · día ${daysBetween(i.since,t)+1}</span>`+
       (v==null?`<span class="s">¿Cuánto te duele hoy? (0 nada · 10 mucho)</span><div class="ij-scale">${Array.from({length:11},(_,n)=>`<button type="button" data-ijc="${esc(id)}|${n}">${n}</button>`).join('')}</div>`
         :`<span class="s">Hoy ${v}/10${y!=null?(v<y?' · mejor que ayer':v>y?' · peor que ayer':' · igual que ayer'):''} · <button class="link-btn" type="button" data-ijedit="${esc(id)}">Cambiar</button></span>`)+
@@ -7404,9 +7405,12 @@ const ZONES={
   otra:{n:'Otra zona',risky:[],alt:[],sp:[],tip:'Si un ejercicio te genera dolor, bajá el peso o cambialo.'}};
 const SEV=['','Leve','Moderada','Fuerte'];
 const INJ_PAIN=['Sin dolor','Leve','Moderado','Fuerte'];
-const injPainTxt=i=>{const p=i.pain||{},ks=Object.keys(p).sort();if(!ks.length)return'';const k=ks[ks.length-1];return 'Dolor '+(k===todayStr()?'hoy':'el '+parseYmd(k).toLocaleDateString('es-AR',{day:'numeric',month:'short'}))+': '+INJ_PAIN[p[k]].toLowerCase()};
+const injDay=(i,d)=>{const l=(i.log||{})[d];if(l!=null)return +l;const p=(i.pain||{})[d];return p!=null?[0,3,6,9][p]:null};
+const injDays=i=>[...new Set(Object.keys(i.log||{}).concat(Object.keys(i.pain||{})))].sort();
+const injPainTxt=i=>{const ks=injDays(i);if(!ks.length)return'';const k=ks[ks.length-1];return 'Dolor '+(k===todayStr()?'hoy':'el '+parseYmd(k).toLocaleDateString('es-AR',{day:'numeric',month:'short'}))+': '+injDay(i,k)+'/10'};
 const INJ_STUDY=[['','Ninguno'],['rx','Radiografía'],['eco','Ecografía'],['rmn','Resonancia'],['tac','Tomografía'],['otro','Otro']];
 const injExtra=i=>[i.prev==='si'?'ya le pasó antes':'',i.study?(INJ_STUDY.find(x=>x[0]===i.study)||['',''])[1].toLowerCase()+(i.studyNote?': '+i.studyNote:''):''].filter(Boolean).join(' · ');
+const injTodo=()=>activeInj().filter(([,i])=>injDay(i,todayStr())==null);
 const activeInj=()=>Object.entries(state.injuries).filter(([,i])=>!i.healed).sort((a,b)=>(a[1].since||'')<(b[1].since||'')?1:-1);
 const INJ_MASC=['codo','cuello','hombro','tobillo','pie','dedos_pie','talon','gemelo','isquios','cuadriceps','dorsal','pecho','abdomen'];
 const injName=i=>(ZONES[i.zone]||ZONES.otra).n.toLowerCase()+(i.side?' '+(INJ_MASC.includes(i.zone)?i.side.replace(/a$/,'o'):i.side):'');
@@ -7414,7 +7418,7 @@ function injRisk(exId){return activeInj().filter(([,i])=>(ZONES[i.zone]||ZONES.o
 function renderInjuries(){const act=activeInj(),old=Object.entries(state.injuries).filter(([,i])=>i.healed).sort((a,b)=>a[1].healed<b[1].healed?1:-1);
   const pill=$('#fis-inj');pill.hidden=!act.length;
   if(act.length)pill.innerHTML=`<span class="gdot" style="background:var(--q-do,var(--c1));margin:0"></span><span><b>Cuidando: ${act.map(([,i])=>esc(injName(i))).join(', ')}.</b> ${esc((ZONES[act[0][1].zone]||ZONES.otra).tip)}${(()=>{const sp=[...new Set(act.flatMap(([,i])=>(ZONES[i.zone]||ZONES.otra).sp))].filter(k=>mySports().includes(k));return sp.length?' Ojo también con: '+sp.map(k=>SPORTS[k].name.toLowerCase()).join(', ')+'.':''})()}</span>`;
-  $('#fis-injuries').innerHTML=(act.length?act.map(([id,i])=>`<button class="row inj-row" type="button" data-inj="${esc(id)}">${chip('heart',1,'sm')}<span class="mov-txt"><span class="t">${esc(injName(i).replace(/^./,c=>c.toUpperCase()))} · ${SEV[i.sev||1]}</span><span class="s">Desde ${esc(longDate(i.since))} (${daysBetween(i.since,todayStr())} días)${i.note?' · '+esc(i.note):''}${injExtra(i)?' · '+esc(injExtra(i)):''}${injPainTxt(i)?' · '+esc(injPainTxt(i)):''}</span></span></button>`).join('')
+  $('#fis-injuries').innerHTML=(act.length?'<div class="ij-box">'+injCheckHtml(act)+'</div>'+act.map(([id,i])=>`<button class="row inj-row" type="button" data-inj="${esc(id)}">${chip('heart',1,'sm')}<span class="mov-txt"><span class="t">${esc(injName(i).replace(/^./,c=>c.toUpperCase()))} · ${SEV[i.sev||1]}</span><span class="s">Desde ${esc(longDate(i.since))} (${daysBetween(i.since,todayStr())} días)${i.note?' · '+esc(i.note):''}${injExtra(i)?' · '+esc(injExtra(i)):''}${injPainTxt(i)?' · '+esc(injPainTxt(i)):''}</span></span></button>`).join('')
     :'<p class="empty" style="margin:0">Sin molestias activas. Si algo te duele, anotalo: la app te avisa qué ejercicios lo cargan y te sugiere reemplazos.</p>')+
     (old.length?`<details class="inj-old"><summary>Recuperadas (${old.length})</summary>${old.map(([id,i])=>`<button class="row inj-row" type="button" data-inj="${esc(id)}"><span class="mov-txt"><span class="t">${esc(injName(i).replace(/^./,c=>c.toUpperCase()))}</span><span class="s">${esc(parseYmd(i.since).toLocaleDateString('es-AR',{day:'numeric',month:'short'}))} al ${esc(parseYmd(i.healed).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'}))} · ${daysBetween(i.since,i.healed)} días</span></span></button>`).join('')}</details>`:'')}
 function openInjury(id){const i=id?Object.assign({},state.injuries[id]):{zone:'rodilla',side:'',sev:1,since:todayStr(),note:''};
@@ -7430,7 +7434,7 @@ function openInjury(id){const i=id?Object.assign({},state.injuries[id]):{zone:'r
       (i.study?`<div class="field"><label for="ij-sn">¿Qué dio o qué te dijeron?</label><input type="text" id="ij-sn" maxlength="120" value="${esc(i.studyNote||'')}" placeholder="Ej.: desgarro grado 1, 3 semanas de reposo"></div>`:'')+
       (i.prev==='si'?`<p class="status" style="margin:0">Como ya te pasó antes, conviene que lo vea un médico o kinesiólogo para que no se repita.</p>`:'')+
       `<div class="fc-info"><span class="lbl">Qué cuidar</span><span>${esc(Z.tip)}</span>${Z.risky.length?`<span class="s">Ejercicios a evitar o aliviar: ${Z.risky.map(x=>esc(exById(x).name)).join(', ')}.</span><span class="s">Buenas alternativas: ${Z.alt.map(x=>esc(exById(x).name)).join(', ')}.</span>`:''}</div>`+
-      (()=>{const p=i.pain||{},ks=Object.keys(p).sort().slice(-14);return ks.length?`<div class="field"><span class="lbl">Dolor día por día (de la revisión de la noche)</span><div class="inj-pain">${ks.map(k=>`<span class="ip ip${p[k]}" title="${esc(INJ_PAIN[p[k]])}"><i style="height:${8+p[k]*10}px"></i><small>${parseYmd(k).getDate()}</small></span>`).join('')}</div></div>`:''})()+
+      (()=>{const ks=injDays(i).slice(-14);return ks.length?`<div class="field"><span class="lbl">Dolor día por día (0 a 10)</span><div class="inj-pain">${ks.map(k=>{const v=injDay(i,k);return `<span class="ip ip${v>=7?3:v>=4?2:v>=1?1:0}" title="${v}/10"><i style="height:${4+v*4.5}px"></i><small>${parseYmd(k).getDate()}</small></span>`}).join('')}</div></div>`:''})()+
       `<p class="disclaimer" style="margin:0">Esto es orientativo. Si el dolor es fuerte, aumenta, hay hinchazón o no mejora en unos días, consultá con un médico o kinesiólogo.</p>`+
       `<div class="actions">${id?`<button class="btn btn-danger" type="button" id="ij-del">Borrar</button>`:''}<div class="right">${id&&!i.healed?'<button class="btn" type="button" id="ij-ok">Ya me recuperé</button>':''}<button class="btn btn-primary" type="button" id="ij-save">Guardar</button></div></div>`);
     const sh=root.querySelector('.sheet'),q=x=>sh.querySelector(x);const keep=()=>{i.since=q('#ij-d').value||todayStr();i.note=q('#ij-n').value.trim();const pn=q('#ij-pn'),sn=q('#ij-sn');if(pn)i.prevNote=pn.value.trim();if(sn)i.studyNote=sn.value.trim()};
