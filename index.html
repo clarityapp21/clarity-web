@@ -4671,7 +4671,7 @@ $('#view-finanzas').addEventListener('click',e=>{const b=e.target.closest('butto
   else if(b.id==='f-debt-add')openDebt();else if(b.id==='f-debt-pay')openDebtPick();else if(b.id==='f-shr-new')openShared(null);else if(d.shv)openSharedView(d.shv);else if(d.shall)openSharedAll();else if(b.id==='f-mine-edit')openMineAdjust();
   else if(d.debt)openDebt(d.debt);else if(d.dperson)openDebtPerson(d.dperson);else if(d.dev)openDebtPay(d.dev,true);else if(d.devall)openDebtEvents();else if(d.dpall)openDebtPeopleAll();
   else if(d.debtpay)openDebtPay(d.debtpay);
-  else if(d.debtall)openDebtPay(d.debtall,true);else if(d.offset!=null)offsetDebts(d.offset);
+  else if(d.debtall)openDebtPay(d.debtall,true);else if(d.offset!=null)offsetDebts(d.offset);else if(d.settle!=null)openSettleAll(d.settle);
   else if(d.goal)openGoal(d.goal);
   else if(d.goaladd){const g=state.goals[d.goaladd];if(g)openMov('gasto',null,{cat:'suenos',goalId:d.goaladd,note:'Aporte a '+g.name})}
   else if(b.id==='fin-notice-add')openMov('gasto');
@@ -5146,6 +5146,7 @@ function openDebtPerson(key){const items=Object.entries(state.debts).filter(([,d
   openSheet(`<div class="sheet-head"><h2>${esc(p.name)}</h2>${closeBtn}</div>`+
     `<div class="debt-total"><span class="lbl">${Math.abs(p.net)<0.5?'Están a mano':p.net>0?'Te debe':'Le debés'}</span><b class="${p.net<-0.5?'neg':p.net>0.5?'pos':''}">${money(Math.abs(p.net))}</b>`+
       `<div class="debt-sub"><span>Te debe <b>${money(p.me)}</b></span><span>Le debés <b>${money(p.yo)}</b></span></div></div>`+
+    (open.length?`<button class="btn btn-primary dm-wide" type="button" data-settle="${esc(key)}">✓ Saldar todo con ${esc(p.name)}</button>`:'')+
     (both?`<div class="dg-off"><span class="s">Te debe ${money(p.me)} y le debés ${money(p.yo)}. Compensando, ${Math.abs(p.net)<0.5?'quedan a mano':p.net>0?'te queda a favor '+money(p.net):'le quedás debiendo '+money(-p.net)}.</span><button class="btn mini-btn btn-primary" type="button" data-offset="${esc(key)}">Compensar</button></div>`:'')+
     `<div class="pf-stats">${lent?`<div><span>Le prestaste</span><b>${money(lent)}</b><small>te devolvió ${money(back)}${fMine>0.5?' · perdonaste '+money(fMine):''}</small></div>`:''}${borrowed?`<div><span>Te prestó</span><b>${money(borrowed)}</b><small>le devolviste ${money(repaid)}${fTheirs>0.5?' · te perdonó '+money(fTheirs):''}</small></div>`:''}<div><span>Préstamos</span><b>${items.length}</b><small>${open.length} ${open.length===1?'abierto':'abiertos'} · ${closed} ${closed===1?'saldado':'saldados'}</small></div></div>`+
     (open.length?`<span class="lbl dl-lbl">Abiertos</span>${open.map(([id,d])=>debtRow(id,d,true)).join('')}`:'')+
@@ -5157,6 +5158,7 @@ function openDebtPerson(key){const items=Object.entries(state.debts).filter(([,d
     `<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="pf-new">+ Anotar préstamo con ${esc(p.name)}</button></div></div>`);
   const sh=root.querySelector('.sheet');sheetBack=null;
   sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.settle!=null){openSettleAll(d.settle);return}
     if(b.id==='pf-evmore'){sh.querySelectorAll('#pf-ev .cap-h').forEach(x=>x.classList.remove('cap-h'));b.remove();return}
     if(b.id==='pf-new'){openDebt(null,{person:p.name});sheetBack=re;return}
     if(d.offset!=null){offsetDebts(d.offset);setTimeout(re,60);return}
@@ -5214,6 +5216,37 @@ function offsetDebts(key){const items=Object.entries(state.debts).filter(([,d])=
   const apply=l=>{let rest=total;l.forEach(([id,d])=>{if(rest<0.005)return;const a=Math.min(rest,debtLeft(d));rest-=a;put('debts',id,Object.assign({},d,{payments:(d.payments||[]).concat({amount:Math.round(a*100)/100,date,offset:true})}))})};
   apply(me);apply(yo);const net=sum(me)-sum(yo);
   toast('Compensado '+money(total)+' con '+name+'. '+(Math.abs(net)<0.5?'Quedan a mano.':net>0?name+' te debe '+money(net)+'.':'Le debés '+money(-net)+'.'))}
+/* saldar toda la deuda con una persona de una vez (compensa lo que se deben entre los dos) */
+function openSettleAll(key){const items=Object.entries(state.debts).filter(([,d])=>d.dir!=='otros'&&debtLeft(d)>0.5&&personKey(d.person||'')===key).sort((a,b)=>(a[1].date||'')<(b[1].date||'')?-1:1);if(!items.length){toast('No hay nada abierto con esa persona');return}
+  const name=items[0][1].person,me=items.filter(([,d])=>d.dir!=='debo'),yo=items.filter(([,d])=>d.dir==='debo'),sum=l=>l.reduce((a,[,d])=>a+debtLeft(d),0),sMe=sum(me),sYo=sum(yo),net=sMe-sYo,both=sMe>0.5&&sYo>0.5;
+  const iOwe=net<0,accs=accounts().filter(([,a])=>a.type!=='credito');let acc=defAcc()&&!isCredit(defAcc())?defAcc():(accs[0]||[''])[0];let mode=acc&&Math.abs(net)>0.5?'acc':'none';
+  const MODES=(Math.abs(net)>0.5?[['acc',iOwe?'Salió de una cuenta':'Entró a una cuenta']]:[]).concat([['none','Solo marcarlo'],['forgive',iOwe?'Me la perdonó':'Perdonarla']]);
+  const back=()=>openDebtPerson(key);
+  const draw=()=>{openSheet(`<div class="sheet-head"><button class="iconbtn" type="button" id="sa-back" aria-label="Volver">‹</button><h2>Saldar todo con ${esc(name)}</h2>${closeBtn}</div>`+
+    `<div class="debt-total"><span class="lbl">${Math.abs(net)<0.5?'Quedan a mano':iOwe?'Le pagás':'Te paga'}</span><b class="${iOwe?'neg':'pos'}">${money(Math.abs(net))}</b><div class="debt-sub">${sMe>0.5?`<span>Te debe <b>${money(sMe)}</b></span>`:''}${sYo>0.5?`<span>Le debés <b>${money(sYo)}</b></span>`:''}</div></div>`+
+    `<p class="status" style="margin:0">Se cierran ${items.length===1?'el préstamo abierto':'los '+items.length+' préstamos abiertos'} con ${esc(name)}.${both?' Primero se compensa lo que se deben entre los dos ('+money(Math.min(sMe,sYo))+').':''}</p>`+
+    `<div class="field"><label for="sa-date">Fecha</label><input type="date" id="sa-date" value="${todayStr()}"></div>`+
+    `<div class="field"><span class="lbl">¿Cómo lo anotás?</span><div class="seg seg-sm dp-mode">${MODES.map(([k,n])=>`<button type="button" data-sm="${k}" aria-pressed="${k===mode}">${n}</button>`).join('')}</div>`+
+      (mode==='acc'?`<div class="grp-tg">${accs.map(([i,a])=>`<button type="button" data-sacc="${esc(i)}" aria-pressed="${i===acc}">${esc(a.name)}</button>`).join('')}</div><span class="s">${iOwe?'Se descuenta':'Se suma'} ${money(Math.abs(net))} de esa cuenta.</span>`:mode==='none'?'<span class="s">Queda saldado, pero no cambia el saldo de tus cuentas.</span>':`<span class="s">${iOwe?name+' te perdona lo que le debías.':'Le perdonás a '+esc(name)+' lo que te debía.'}</span>`)+`</div>`+
+    `<div class="actions"><div class="right"><button class="btn btn-primary" type="button" id="sa-ok">Saldar todo</button></div></div>`);
+    const sh=root.querySelector('.sheet');sh.querySelector('#sa-back').addEventListener('click',back);
+    sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sm){mode=b.dataset.sm;if(mode==='acc'&&!acc&&accs.length)acc=accs[0][0];draw()}else if(b.dataset.sacc){acc=b.dataset.sacc;draw()}});
+    sh.querySelector('#sa-ok').addEventListener('click',()=>{const date=sh.querySelector('#sa-date').value||todayStr();
+      if(mode==='acc'&&!acc){toast('Elegí una cuenta');return}
+      const pay=(id,amt,extra)=>{const d=state.debts[id];put('debts',id,Object.assign({},d,{payments:(d.payments||[]).concat(Object.assign({amount:Math.round(amt*100)/100,date},extra))}))};
+      let comp=both?Math.min(sMe,sYo):0;const doComp=l=>{let r=comp;l.forEach(([id])=>{const d=state.debts[id];if(r<0.005)return;const a=Math.min(r,debtLeft(d));r-=a;pay(id,a,{offset:true})})};
+      if(comp>0.005){doComp(me);doComp(yo)}
+      const rest=(iOwe?yo:me).filter(([id])=>debtLeft(state.debts[id])>0.005);
+      rest.forEach(([id])=>{const d=state.debts[id],amt=debtLeft(d),shc=debtShared(d);
+        if(mode==='forgive'){pay(id,amt,{acc:'',forgiven:true});return}
+        if(mode==='none'||!acc){pay(id,amt,{acc:''});return}
+        pay(id,amt,{acc});
+        if(shc){const what=shc.note?' · '+shc.note:'';if(d.dir==='debo')put('movs',uid(),{kind:'gasto',amount:amt,account:acc,date,cat:shc.cat,group:null,method:defMethod(acc),cuotas:1,debtId:id,note:'Mi parte con '+d.person+what,createdAt:Date.now()});
+          else put('movs',uid(),{kind:'ingreso',amount:amt,account:acc,date,cat:shIncCat(),method:defMethod(acc),debtId:id,note:'Me devolvió '+d.person+what,createdAt:Date.now()})}
+        else put('movs',uid(),{kind:'loan',dir:d.dir==='debo'?'out':'in',amount:amt,account:acc,date,debtId:id,note:(d.dir==='debo'?'Pago a ':'Pago de ')+d.person,createdAt:Date.now()})});
+      if(acc&&mode==='acc')try{localStorage.setItem('clarity-ultima-cuenta',acc);lastAcc=acc}catch(e){}
+      closeSheet();toast('¡Saldado todo con '+name+'!')})};
+  draw()}
 /* ---------- ajustar Lo mío (corrige saldos sin crear movimientos) ---------- */
 function openMineAdjust(){const bal=balances(),vsec=vaultBySection();const vaultTotal=Object.entries(vsec).filter(([k])=>state.vsecs[k]).reduce((s,[,v])=>s+v,0);
   const accs=accounts().filter(([,a])=>a.type!=='credito');
