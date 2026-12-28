@@ -701,6 +701,17 @@ em.late,.pn-tile-b .late{color:var(--q-do);background:color-mix(in srgb,var(--q-
 .sheet.sheet-truco.th-tango,.tru-thp.th-tango{--tl:#D4A93C;--tt:#E9C35B;--tt2:#E9C35B;--tm:#BFB4A0;--tx:#F5EFE4;--tb:rgba(10,10,10,.8);--tbar:rgba(0,0,0,.5);--wb:#141110;--tgo:#141110;color:#F5EFE4;background-color:#0E0D0C;background-image:radial-gradient(circle at 0 0,rgba(200,16,46,.28),transparent 32%),radial-gradient(circle at 100% 0,rgba(46,139,87,.24),transparent 32%),radial-gradient(circle at 0 100%,rgba(46,139,87,.2),transparent 30%),radial-gradient(circle at 100% 100%,rgba(200,16,46,.24),transparent 30%)}
 .sheet.sheet-truco.th-tango .tru-board{outline:1px solid rgba(212,169,60,.35);outline-offset:6px;border-radius:4px}
 .tru-emb{display:inline-block;margin-right:6px;font-size:.95em}
+.sheet.sheet-teams{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;padding:0;background:#0E0F12;color:#F4F4F6;overflow:hidden}
+.tm-wrap{position:relative;display:flex;flex-direction:column;height:100%;min-height:100dvh}
+.tm-top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px}.tm-top .iconbtn{color:#F4F4F6;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3)}body:has(.sheet-teams) #toast{display:none}
+.tm-n{display:flex;gap:6px;margin-left:auto}.tm-n button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:none;color:#F4F4F6;font:inherit;font-size:18px;font-weight:700;cursor:pointer}.tm-n button[aria-pressed=true]{background:#F4F4F6;color:#0E0F12;border-color:#F4F4F6}.tm-l{font-size:13px;color:#A9ACB5}
+.tm-pad{position:relative;flex:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.tm-hint{position:absolute;left:24px;right:24px;top:40%;margin:0;text-align:center;font-size:18px;line-height:1.4;color:#C9CBD2;pointer-events:none}
+.tm-dot{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:4px solid rgba(255,255,255,.85);box-shadow:0 0 0 0 rgba(255,255,255,.4);pointer-events:none;transition:background .3s,border-color .3s,transform .3s}
+.tm-dot.ring{animation:tmRing 2.2s linear forwards}@keyframes tmRing{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5);transform:scale(1)}100%{box-shadow:0 0 0 26px rgba(255,255,255,0);transform:scale(1.12)}}
+.tm-dot.on{background:var(--c);border-color:#fff;transform:scale(1.35);box-shadow:0 0 34px 6px var(--c)}.tm-dot.on::after{content:attr(data-t);position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tm-dot.out{opacity:.35;transform:scale(.8)}
+.tm-res{position:relative;z-index:3;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(transparent,rgba(0,0,0,.6) 30%)}.tm-sum{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}.tm-sum span{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:14px;font-weight:600}.tm-sum i{width:14px;height:14px;border-radius:50%;background:var(--c)}.tm-sum .o i{background:#666}
 .tru-thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .tru-thb{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:2px solid var(--line);border-radius:14px;background:none;cursor:pointer;overflow:hidden;font:inherit;color:var(--ink);text-align:center}
 .tru-thb[aria-pressed=true]{border-color:var(--accent,#B8913F);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#B8913F) 35%,transparent)}
@@ -2222,7 +2233,7 @@ input[type=time]{color:var(--ink);font:inherit;color-scheme:light}
           <section class="fin-block movs-block"><h3>Actividad</h3><div class="mov-scroll"><ul class="mov-list" id="fis-acts"></ul><div class="ruled" aria-hidden="true"></div></div></section>
         </div>
         <div class="pane-head econ-head news-head"><h2>Anotador de juegos</h2></div>
-        <section class="fin-block games-box"><div class="games-grid"><div class="fis-tool-w"><button class="fis-tool" type="button" id="truco-open"><span class="ft-e" aria-hidden="true">🃏</span><span><b>Truco</b><small id="truco-sub">Anotador con fósforos</small></span><span class="ft-r" id="truco-live"></span></button><button class="btn fis-tool-h" type="button" id="truco-hist">🏆 Historial</button></div><button class="fis-tool gm-hub-t" type="button" data-game="hub"><span class="ft-e" aria-hidden="true">🎲</span><span><b>Anotador</b><small id="gm-cards-sub">Loba, burako, carioca, generala y tus juegos</small></span><span class="ft-r" id="gm-cards-live"></span></button></div><div class="gm-stats" id="gm-stats"></div></section>
+        <section class="fin-block games-box"><div class="games-grid"><div class="fis-tool-w"><button class="fis-tool" type="button" id="truco-open"><span class="ft-e" aria-hidden="true">🃏</span><span><b>Truco</b><small id="truco-sub">Anotador con fósforos</small></span><span class="ft-r" id="truco-live"></span></button><button class="btn fis-tool-h" type="button" id="truco-hist">🏆 Historial</button></div><button class="fis-tool gm-hub-t" type="button" data-game="hub"><span class="ft-e" aria-hidden="true">🎲</span><span><b>Anotador</b><small id="gm-cards-sub">Loba, burako, carioca, generala y tus juegos</small></span><span class="ft-r" id="gm-cards-live"></span></button><button class="fis-tool gm-hub-t" type="button" id="teams-open"><span class="ft-e" aria-hidden="true">👆</span><span><b>Formar equipos</b><small>Cada uno apoya un dedo y la app arma los equipos</small></span></button></div><div class="gm-stats" id="gm-stats"></div></section>
         <div class="pane-head econ-head news-head hb-head"><h2>Contadores</h2><button class="link-btn" type="button" id="hab-add">+ Nuevo</button></div>
         <div class="hb-grid" id="hab-grid"></div>
         <div class="wk-tiles" id="fis-week"></div>
@@ -8481,6 +8492,29 @@ function truGameImage(g,back){const svg=truGameSvg(g),img=new Image(),url=URL.cr
   img.onload=()=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1080,1350);x.drawImage(img,0,0);URL.revokeObjectURL(url);
     imgSheet(cv,'truco-'+(g.date||todayStr())+'-'+g.n+'a'+g.e+'.jpg','Cómo quedó la partida',back,true)};
   img.onerror=()=>{URL.revokeObjectURL(url);toast('No pude armar la imagen')};img.src=url}
+/* formar equipos con los dedos: cada uno apoya un dedo, la app elige al azar y pinta cada equipo de un color */
+const TEAM_COL=[['#E5484D','Rojo'],['#3E7BFA','Azul'],['#2FB36D','Verde'],['#F5B400','Amarillo'],['#9B5CF6','Violeta']];
+function openTeams(){let N=(gms().teamN>=2&&gms().teamN<=5)?gms().teamN:2;const P=new Map();let tm=null,done=false,res=null;
+  openSheet(`<div class="tm-wrap"><div class="tm-top"><button class="iconbtn" type="button" id="tm-x" aria-label="Cerrar">✕</button><div class="tm-n" id="tm-n" role="group" aria-label="Personas por equipo">${[2,3,4,5].map(n=>`<button type="button" data-tn="${n}" aria-pressed="${n===N}">${n}</button>`).join('')}</div><span class="tm-l">por equipo</span></div><div class="tm-pad" id="tm-pad"><p class="tm-hint" id="tm-hint"></p></div><div class="tm-res" id="tm-res" hidden></div></div>`,true);
+  const sh=root.querySelector('.sheet');sh.classList.add('sheet-teams');const pad=sh.querySelector('#tm-pad'),hint=sh.querySelector('#tm-hint'),resEl=sh.querySelector('#tm-res');
+  const need=()=>N*2;
+  const setHint=()=>{const n=P.size;hint.textContent=done?'':n===0?`Cada uno apoya un dedo en la pantalla y lo deja quieto. Hacen falta por lo menos ${need()} personas.`:n<need()?(need()-n===1?'Falta 1 dedo':'Faltan '+(need()-n)+' dedos')+` para armar equipos de ${N}.`:'¡No muevan los dedos!';hint.hidden=done&&n>0};
+  const dot=(id,x,y)=>{const d=document.createElement('div');d.className='tm-dot';d.style.left=x+'px';d.style.top=y+'px';pad.appendChild(d);return d};
+  const arm=()=>{clearTimeout(tm);pad.querySelectorAll('.tm-dot').forEach(d=>d.classList.remove('ring'));if(done||P.size<need())return;void pad.offsetWidth;pad.querySelectorAll('.tm-dot').forEach(d=>d.classList.add('ring'));tm=setTimeout(pick,2200)};
+  const pick=()=>{const ids=[...P.keys()];for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+    const T=Math.floor(ids.length/N);res=Array.from({length:T},()=>0);done=true;
+    ids.forEach((id,i)=>{const d=P.get(id).el,t=i<T*N?Math.floor(i/N):-1;d.classList.remove('ring');if(t>=0){d.style.setProperty('--c',TEAM_COL[t][0]);d.classList.add('on');d.dataset.t=t+1;res[t]++}else d.classList.add('out')});
+    try{navigator.vibrate&&navigator.vibrate([80,60,160])}catch(e){}setHint();
+    const out=ids.length-T*N;resEl.innerHTML=`<div class="tm-sum">${res.map((n,t)=>`<span style="--c:${TEAM_COL[t][0]}"><i></i>Equipo ${TEAM_COL[t][1].toLowerCase()}</span>`).join('')}${out?`<span class="o"><i></i>${out===1?'Queda 1 afuera':'Quedan '+out+' afuera'}</span>`:''}</div><button class="btn btn-primary dm-wide" type="button" id="tm-again">Otra vez</button>`;resEl.hidden=false;
+    resEl.querySelector('#tm-again').addEventListener('click',reset)};
+  const reset=()=>{clearTimeout(tm);done=false;res=null;P.clear();pad.querySelectorAll('.tm-dot').forEach(d=>d.remove());resEl.hidden=true;setHint()};
+  const pos=e=>{const r=pad.getBoundingClientRect(),z=r.width/pad.offsetWidth||1;return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]};
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();if(done){if(P.size===0)reset();else return}if(P.size>=10)return;const [x,y]=pos(e);P.set(e.pointerId,{el:dot(e.pointerId,x,y)});try{pad.setPointerCapture(e.pointerId)}catch(x){}setHint();arm()});
+  pad.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;const [x,y]=pos(e);q.el.style.left=x+'px';q.el.style.top=y+'px'});
+  const up=e=>{const q=P.get(e.pointerId);if(!q)return;if(done){P.delete(e.pointerId);return}q.el.remove();P.delete(e.pointerId);setHint();arm()};
+  pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);pad.addEventListener('contextmenu',e=>e.preventDefault());
+  sh.querySelector('#tm-n').addEventListener('click',e=>{const b=e.target.closest('[data-tn]');if(!b)return;N=+b.dataset.tn;saveGms({teamN:N});sh.querySelectorAll('[data-tn]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.tn===N)));reset()});
+  sh.querySelector('#tm-x').addEventListener('click',()=>{clearTimeout(tm);closeSheet()});setHint()}
 function openTrucoSetup(pre){const c=Object.assign({fmt:2,flor:false,to:30,us:[],them:[],mode:'clasico',count:true},pre||{});
   const draw=()=>{const n=c.fmt,fire=c.mode==='fire';
     openSheet(`<div class="sheet-head"><h2>Nueva partida de truco</h2>${closeBtn}</div>`+
@@ -8830,7 +8864,7 @@ function openTrucoRename(key,back){const p=truStats().find(y=>y.k===key);if(!p){
   q('#tr-save').addEventListener('click',async()=>{const v=q('#tr-in').value.trim();if(!v){toast('Escribí un nombre.');return}const ex=others.find(n=>personKey(n)===personKey(v));
     if(ex&&!await askDlg(`Ya existe <b>${esc(ex)}</b>. ¿Es la misma persona que <b>${esc(p.name)}</b>? Se van a sumar todas sus partidas.`,'Sí, unirlos','No'))return;apply(v)});
   drawPool()}
-setTimeout(truLive,1500);setTimeout(stkTool,1600);$('#stk-open').addEventListener('click',()=>openLogros(figPending('mes').length?'mes':figPending('ses').length?'ses':figPending('acc').length?'acc':'mes'));$('#truco-hist').addEventListener('click',()=>openTrucoHist());$('#truco-open').addEventListener('click',()=>{tru().cur?openTruco():openTrucoSetup()});
+setTimeout(truLive,1500);setTimeout(stkTool,1600);{const tb=$('#teams-open');if(tb)tb.addEventListener('click',()=>openTeams())}$('#stk-open').addEventListener('click',()=>openLogros(figPending('mes').length?'mes':figPending('ses').length?'ses':figPending('acc').length?'acc':'mes'));$('#truco-hist').addEventListener('click',()=>openTrucoHist());$('#truco-open').addEventListener('click',()=>{tru().cur?openTruco():openTrucoSetup()});
 /* ---------- detalle de cada comida (desayuno, almuerzo...) ---------- */
 function openSlotDetail(sl){const draw=()=>{const l=mealsOf(cmDay).filter(([,m])=>m.slot===sl),s=sumM(l);const yday=mealsOf(shiftDay(cmDay,-1)).some(([,m])=>m.slot===sl);
     const dayTxt=cmDay===todayStr()?'Hoy':cmDay===shiftDay(todayStr(),-1)?'Ayer':longDate(cmDay);
