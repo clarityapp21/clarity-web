@@ -8471,7 +8471,7 @@ const truLive=()=>{const el=$('#truco-live');if(!el)return;const t=tru(),c=t.cur
 const truBurn=x=>typeof x==='string'&&x[0]==='b';
 const truScore=c=>{let n=0,e=0;((c&&c.log)||[]).forEach(x=>{if(x==='n')n++;else if(x==='e')e++;else if(truBurn(x)){const q=x.split(':'),v=+q[2]||0;if(q[1]==='n')n=Math.max(0,n-v);else e=Math.max(0,e-v)}});return{n,e}};
 /* intensidad del incendio: manos sin fuego que tienen que pasar y chance por mano (1.º, 2.º, del 3.º en adelante) */
-const TRU_HEAT={leve:{n:'Leve',d:'Pasa de vez en cuando',gap:3,p:[.10,.06,.015]},media:{n:'Media',d:'Más seguido: 2 o 3 veces por partida',gap:3,p:[.22,.18,.12]},piro:{n:'Pirómano 🔥',d:'Uno cada 2 o 3 manos',gap:2,p:[.6,.6,.6]}};
+const TRU_HEAT={leve:{n:'Leve',d:'Pasa de vez en cuando',gap:3,p:[.10,.06,.015]},media:{n:'Media',d:'Más seguido: 2 o 3 veces por partida',gap:1,p:[.2,.17,.14],after:.05},piro:{n:'Pirómano 🔥',d:'En cada mano hay 60 % de chance de que se quemen',gap:1,p:[.6,.6,.6],after:.5}};
 const truFireAt=()=>3+Math.floor(Math.random()*6);
 const TRU_MOCK=['¡Se les prendió fuego el rancho!','¡Uy, se les quemó el asado!','Jajaja, ¡a llorar al campito!','¡Llamen a los bomberos!','Eso les pasa por agrandados.','¡Fósforos al horno!','¿Huelen a quemado? Son ustedes.'];
 const truSave=patch=>{put('meta','truco',Object.assign({},tru(),patch));truLive()};
@@ -8604,7 +8604,7 @@ function openTruco(){const t=tru();const cur=t.cur;if(!cur){openTrucoSetup();ret
   const fireCheck=()=>{if(!FIRE||rep||win)return false;const H=hands();if(!H.length)return false;const last=H[H.length-1];if(last.fire)return endCheck();const ts=cur.lt[last.e-1]||0;if(!ts||Date.now()-ts<gapNow())return false;if(cur.fchk===cur.log.length)return endCheck();cur.fchk=cur.log.length;
     const closed=H.filter(h=>!h.fire).length,fires=H.filter(h=>h.fire).length,s=sc();
     /* cualquier mano puede ser, incluso la última; sin límite, con al menos 2 manos de por medio: el 1.º con 10 % por mano, el 2.º con 6 % y del 3.º en adelante con 1,5 % */let lf=-1;H.forEach((h,j)=>{if(h.fire)lf=j});const since=lf<0?closed+2:H.slice(lf+1).filter(h=>!h.fire).length;
-    const HT=TRU_HEAT[cur.heat]||TRU_HEAT.leve,go=since>=HT.gap&&Math.random()<(fires===0?HT.p[0]:fires===1?HT.p[1]:HT.p[2]);
+    const HT=TRU_HEAT[cur.heat]||TRU_HEAT.leve,go=since>=HT.gap&&Math.random()<(fires>0&&since===1&&HT.after!=null?HT.after:fires===0?HT.p[0]:fires===1?HT.p[1]:HT.p[2]);
     if(!go||s.n+s.e===0){truSave({cur});return endCheck()}
     let t;if(!s.n)t='e';else if(!s.e)t='n';else{const ld=s.n>s.e?'n':s.e>s.n?'e':null;t=ld?(Math.random()<.65?ld:(ld==='n'?'e':'n')):(Math.random()<.5?'n':'e')}
     /* cuántos se queman (por mil): 1 casi siempre, 10 casi nunca */const W=[450,200,120,80,50,35,25,18,12,10];let r=Math.random()*1000,q=0;while(q<9&&r>=W[q]){r-=W[q];q++}const v=Math.min(s[t],q+1);
